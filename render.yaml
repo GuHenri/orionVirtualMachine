@@ -1,0 +1,14 @@
+# Blueprint do ambiente de demonstração (ver deploy/README.md).
+services:
+  - type: web
+    name: orion-juridico-demo
+    runtime: docker
+    plan: free
+    dockerfilePath: ./deploy/Dockerfile
+    dockerContext: .
+    healthCheckPath: /login
+    envVars:
+      - key: DEMO_PASSWORD
+        generateValue: true
+      - key: SESSION_SECRET
+        generateValue: true

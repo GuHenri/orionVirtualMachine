@@ -1,0 +1,53 @@
+{
+  "name": "juridico-ia",
+  "private": true,
+  "version": "0.1.0",
+  "description": "Juridico-IA — plataforma jurídica SaaS multi-tenant (fundação Sprint 0)",
+  "engines": {
+    "node": ">=22"
+  },
+  "workspaces": [
+    "apps/*",
+    "packages/*"
+  ],
+  "scripts": {
+    "typecheck": "npm run typecheck --workspaces --if-present",
+    "test": "npm run test --workspaces --if-present",
+    "lint": "npm run lint --workspaces --if-present",
+    "build": "npm run build --workspaces --if-present",
+    "secret-scan": "node scripts/secret-scan.cjs",
+    "secret-scan:test": "node scripts/secret-scan.test.cjs",
+    "proposta:extract": "node scripts/governance/extract-proposta-docx.cjs",
+    "proposta:check": "node scripts/governance/extract-proposta-docx.cjs --check",
+    "audit:evidence:manifest": "node scripts/governance/audit-evidence-manifest.cjs --write",
+    "audit:evidence:check": "node scripts/governance/audit-evidence-manifest.cjs --check",
+    "skills:sync": "node scripts/governance/sync-agent-skills.cjs",
+    "skills:check": "node scripts/governance/sync-agent-skills.cjs --check",
+    "board:status": "node scripts/github/project-sync.mjs status",
+    "board:reconcile": "node scripts/github/project-sync.mjs reconcile",
+    "audit:deps": "npm audit --audit-level=critical",
+    "dev": "tsx scripts/dev/dev.ts",
+    "tunel": "tsx scripts/dev/tunel.ts",
+    "dev:reset": "tsx scripts/dev/dev.ts --reset",
+    "dev:api": "npm run start:dev -w @juridico-ia/api",
+    "dev:web": "npm run dev -w @juridico-ia/web",
+    "dev:worker": "npm run start:dev -w @juridico-ia/worker",
+    "migration:run": "npm run migration:run -w @juridico-ia/api",
+    "migration:show": "npm run migration:show -w @juridico-ia/api",
+    "migration:pending": "npm run migration:pending -w @juridico-ia/api",
+    "db:up": "docker compose up -d postgres",
+    "db:down": "docker compose down",
+    "data-model": "npm run data-model:schema && npm run data-model:erd && npm run data-model:diagrams",
+    "data-model:schema": "tsx scripts/data-model/dump-schema.ts",
+    "data-model:erd": "npx -y @liam-hq/cli@0.7.24 erd build --input Docs/data-model/schema.sql --format postgres --output-dir Docs/data-model/erd",
+    "data-model:diagrams": "node scripts/data-model/build-docs.mjs",
+    "data-model:check": "node scripts/data-model/check-diagrams.mjs",
+    "data-model:serve": "node scripts/data-model/serve.mjs"
+  },
+  "devDependencies": {
+    "@types/node": "^22.17.0",
+    "embedded-postgres": "16.15.0-beta.19",
+    "playwright": "^1.65.2",
+    "typescript": "^5.8.3"
+  }
+}

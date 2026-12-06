@@ -1,0 +1,10 @@
+{
+  "patterns": [
+    {
+      "slug": "cross-system-backlog-reconciliation",
+      "path": "Docs/governance/patterns/cross-system-backlog-reconciliation.md",
+      "tags": ["governance", "jira", "confluence", "eap", "evidence", "sprint-zero"],
+      "skills": ["scrum-delivery-manager", "delivery-workflow"]
+    }
+  ]
+}

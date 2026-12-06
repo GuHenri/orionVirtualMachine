@@ -1,0 +1,127 @@
+/* Painel de monitoramento automático. Usa os tokens --mc-* do Mission Control (mesmo cartão, tags e botões da página). */
+.card {
+  background: var(--mc-surface);
+  border-radius: 14px;
+  box-shadow: var(--mc-sh2);
+  padding: 14px 18px;
+  display: grid;
+  gap: 10px;
+  margin: 0 0 16px;
+}
+
+.row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  flex-wrap: wrap;
+}
+
+.title {
+  font-family: var(--mc-fh);
+  font-size: 15px;
+  font-weight: 600;
+  margin: 0;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.state {
+  display: inline-flex;
+  align-items: center;
+  padding: 2px 10px;
+  border-radius: 999px;
+  font-size: 12px;
+  font-weight: 500;
+  line-height: 18px;
+  background: var(--mc-soft);
+  color: var(--mc-mut);
+}
+.stateOn {
+  background: var(--mc-tint);
+  color: var(--mc-acc);
+}
+
+.hint {
+  margin: 2px 0 0;
+  color: var(--mc-mut);
+  font-size: 13px;
+}
+
+.actions {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.btn,
+.btnGhost {
+  font: inherit;
+  font-size: 13px;
+  font-weight: 500;
+  border-radius: 10px;
+  padding: 6px 14px;
+  cursor: pointer;
+  border: 1px solid transparent;
+}
+.btn {
+  background: var(--mc-acc);
+  color: #fff;
+}
+.btnGhost {
+  background: transparent;
+  color: var(--mc-ink);
+  border-color: var(--mc-line);
+}
+.btn:disabled,
+.btnGhost:disabled {
+  opacity: 0.55;
+  cursor: default;
+}
+
+.notices {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+}
+.notice {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 9px 0;
+  border-top: 1px solid var(--mc-line);
+  font-size: 13px;
+}
+.noticeText {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+}
+.tagNew {
+  display: inline-flex;
+  padding: 2px 10px;
+  border-radius: 999px;
+  font-size: 12px;
+  font-weight: 500;
+  background: var(--mc-hi-bg);
+  color: var(--mc-hi);
+  white-space: nowrap;
+}
+.proc {
+  font-variant-numeric: tabular-nums;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.more {
+  color: var(--mc-mut);
+  font-size: 12px;
+}
+.error {
+  margin: 0;
+  color: var(--mc-hi);
+  font-size: 13px;
+}

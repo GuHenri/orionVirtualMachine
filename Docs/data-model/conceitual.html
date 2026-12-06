@@ -1,0 +1,346 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Visão conceitual · Mapa de Dados</title>
+<style>
+@font-face{font-family:Inter;font-style:normal;font-display:swap;font-weight:100 900;src:url(assets/fonts/inter-latin-wght-normal.woff2) format('woff2');unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
+@font-face{font-family:Inter;font-style:normal;font-display:swap;font-weight:100 900;src:url(assets/fonts/inter-latin-ext-wght-normal.woff2) format('woff2');unicode-range:U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C0,U+2113,U+2C60-2C7F,U+A720-A7FF}
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{--bg:#f6f7fb;--surface:#ffffff;--ink:#0f172a;--text:#1e293b;--muted:#475569;--subtle:#64748b;--border:#e2e8f0;--brand:#4338ca;--source:#1d4ed8;--source-bg:#eff6ff;--source-bd:#93c5fd;--step:#6d28d9;--step-bg:#f5f3ff;--step-bd:#c4b5fd;--store:#047857;--store-bg:#ecfdf5;--store-bd:#6ee7b7;--discard:#475569;--discard-bg:#f8fafc;--discard-bd:#94a3b8;--alert:#c2410c;--alert-bg:#fff7ed;--alert-bd:#fdba74;--domain:#4338ca;--domain-bg:#eef2ff;--domain-bd:#a5b4fc;--final:#334155;--final-bg:#f1f5f9;--final-bd:#94a3b8;
+--vis-user:#0e7490;--vis-reviewer:#a21caf;--vis-never:#94a3b8;
+--ui:Inter, 'Segoe UI', system-ui, sans-serif;--code:ui-monospace, 'Cascadia Mono', Consolas, monospace;--radius:12px;--shadow:0 1px 2px rgba(15,23,42,.06),0 4px 16px rgba(15,23,42,.05)}
+html{scroll-behavior:smooth;scroll-padding-top:72px}
+body{font-family:var(--ui);background:var(--bg);color:var(--text);font-size:16px;line-height:1.6;-webkit-font-smoothing:antialiased}
+a{color:var(--brand)}
+code{font-family:var(--code);font-size:.85em;background:#eef2ff;color:#3730a3;padding:.05em .35em;border-radius:4px}
+.wrap{max-width:1360px;margin:0 auto;padding:0 24px}
+
+.topbar{position:sticky;top:0;z-index:20;background:#0f172a;color:#e2e8f0;border-bottom:1px solid #1e293b}
+.topbar .wrap{display:flex;align-items:center;gap:24px;min-height:56px;flex-wrap:wrap}
+.brand{display:flex;align-items:center;gap:10px;color:#fff;text-decoration:none;font-weight:700;letter-spacing:-.01em;white-space:nowrap}
+.brand .logo{width:28px;height:28px;border-radius:8px;background:linear-gradient(135deg,#6366f1,#22c55e);display:grid;place-items:center;font-size:14px;color:#fff}
+.brand small{font-weight:500;color:#94a3b8;font-size:.9rem}
+.tabs{display:flex;align-items:center;gap:4px;flex-wrap:wrap}
+.tabs>a,.menu>button{color:#cbd5e1;text-decoration:none;font-size:.9rem;font-weight:500;padding:6px 12px;border-radius:8px;cursor:pointer;list-style:none;white-space:nowrap}
+.menu>button{background:none;border:0;font-family:inherit;line-height:inherit}
+.tabs>a:hover,.menu>button:hover,.menu:focus-within>button{background:#1e293b;color:#fff}
+.tabs>a[aria-current]{background:#4338ca;color:#fff}
+.menu{position:relative}
+.menu>button::after{content:" ▾";font-size:.8em}
+.menu-list{position:absolute;top:calc(100% + 6px);left:0;background:#fff;border:1px solid var(--border);border-radius:10px;box-shadow:var(--shadow);padding:6px;min-width:240px;display:none}.menu:hover .menu-list,.menu:focus-within .menu-list{display:grid}.menu::after{content:"";position:absolute;left:0;right:0;top:100%;height:8px}
+.menu-list a{color:var(--text);text-decoration:none;padding:8px 10px;border-radius:6px;font-size:.9rem}
+.menu-list a:hover{background:#eef2ff;color:var(--brand)}
+
+.hero{background:linear-gradient(135deg,#1e1b4b 0%,#312e81 55%,#1e3a8a 100%);color:#fff;padding:40px 0 32px}
+.eyebrow{font-size:.78rem;font-weight:600;letter-spacing:.12em;text-transform:uppercase;color:#a5b4fc;margin-bottom:8px}
+.hero h1{font-size:clamp(1.9rem,2.5vw + 1rem,2.75rem);font-weight:800;letter-spacing:-.025em;line-height:1.1;margin-bottom:12px}
+.hero .lead{color:#e0e7ff;font-size:1.08rem;max-width:72ch}
+.hero .lead a{color:#fff}
+.hero .lead code{background:rgba(255,255,255,.14);color:#fff}
+.jump{display:flex;flex-wrap:wrap;gap:8px;margin-top:20px}
+.jump a{color:#fff;text-decoration:none;font-size:.88rem;font-weight:500;padding:6px 14px;border-radius:999px;background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.2)}
+.jump a:hover{background:rgba(255,255,255,.22)}
+
+main{padding:32px 0 48px}
+.section{margin-top:40px}
+.section-head{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:6px}
+.section-head h2{font-size:1.6rem;font-weight:750;letter-spacing:-.02em;color:var(--ink)}
+.section-intro{color:var(--muted);max-width:80ch;margin-bottom:20px}
+
+.legend-bar{display:flex;flex-wrap:wrap;gap:10px 20px;align-items:center;background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:14px 18px;box-shadow:var(--shadow)}
+.legend-bar b{font-size:.78rem;letter-spacing:.1em;text-transform:uppercase;color:var(--subtle);margin-right:4px}
+.lg{display:inline-flex;align-items:center;gap:8px;font-size:.9rem;color:var(--text)}
+.sw{width:22px;height:16px;border-radius:5px;border:1.5px solid;display:inline-block}
+.sw.dash{border-style:dashed}
+.ln{width:26px;border-top:2px solid var(--subtle);display:inline-block}
+.ln.dash{border-top-style:dashed}
+.dot{width:20px;height:20px;border-radius:50%;background:var(--ink);color:#fff;font-size:.72rem;font-weight:700;display:inline-grid;place-items:center}
+.strike{text-decoration:line-through;color:var(--alert);font-family:var(--code);font-size:.85rem}
+.faded{opacity:.5;font-family:var(--code);font-size:.85rem}
+
+.pill{display:inline-flex;align-items:center;gap:6px;font-size:.75rem;font-weight:600;letter-spacing:.04em;padding:3px 10px;border-radius:999px;background:var(--k-bg);color:var(--k);border:1px solid var(--k-bd);white-space:nowrap}
+.pill.kind-dash{border-style:dashed}
+
+.sources{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:16px}
+.src{background:var(--surface);border:1px solid var(--border);border-top:4px solid var(--k);border-radius:var(--radius);padding:18px;box-shadow:var(--shadow);display:flex;flex-direction:column;gap:10px}
+.src h3{font-size:1.15rem;font-weight:700;color:var(--ink);display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}
+.src p{font-size:.92rem;color:var(--muted)}
+.src .host{font-family:var(--code);font-size:.78rem;color:var(--subtle);margin-top:auto}
+.src .used{display:flex;flex-wrap:wrap;gap:6px}
+.src .used a{font-size:.78rem;text-decoration:none;color:var(--brand);background:#eef2ff;padding:2px 8px;border-radius:6px}
+
+.flow{background:var(--surface);border:1px solid var(--border);border-radius:16px;box-shadow:var(--shadow);padding:22px;margin-top:20px}
+.flow-head{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:4px}
+.flow-head h3{font-size:1.3rem;font-weight:700;color:var(--ink);letter-spacing:-.01em}
+.flow-trigger{color:var(--muted);font-size:.95rem;margin-bottom:18px}
+.flow-body{display:grid;grid-template-columns:minmax(0,1.9fr) minmax(330px,1fr);gap:28px;align-items:stretch}
+.flow-body>.diagram-container{display:flex;align-items:center;justify-content:center;padding:8px}
+.flow-body>.diagram-container svg{width:100%;height:auto}
+@media (max-width:1100px){.flow-body{grid-template-columns:1fr}}
+.diagram-container{overflow-x:auto;border-radius:12px;background:#fbfcfe;border:1px solid var(--border)}
+svg{display:block;margin:0 auto}
+.flow .node{transition:opacity .15s}
+.flow.hov .node:not(.hl){opacity:.28}
+ol.steps{list-style:none;display:flex;flex-direction:column;justify-content:center;gap:2px}
+ol.steps li{display:grid;grid-template-columns:28px 1fr;gap:12px;align-items:start;padding:6px 8px;border-radius:10px;border:1px solid transparent;transition:background .15s,border-color .15s;cursor:default}
+ol.steps li.hl{background:var(--k-bg);border-color:var(--k-bd)}
+ol.steps .n{width:28px;height:28px;border-radius:50%;background:var(--k);color:#fff;font-weight:700;display:grid;place-items:center;font-size:.88rem}
+ol.steps .who{font-weight:700;color:var(--k);margin-right:6px}
+ol.steps p{font-size:.92rem;color:var(--text);line-height:1.45}
+
+.api-card{background:var(--surface);border:1px solid var(--border);border-radius:16px;box-shadow:var(--shadow);padding:22px;margin-top:20px}
+.api-card h3{font-size:1.2rem;font-weight:700;color:var(--ink);display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:14px}
+.api-card h3 .arrow{color:var(--subtle);font-weight:500}
+.api-card h3 a{font-size:.85rem;font-weight:500;margin-left:auto;text-decoration:none}
+details{margin-top:14px}
+summary{cursor:pointer;color:var(--brand);font-weight:600;font-size:.9rem;padding:6px 0}
+.table-wrap{overflow-x:auto;margin-top:8px}
+table{width:100%;border-collapse:collapse;font-size:.88rem}
+th,td{text-align:left;vertical-align:top;padding:10px 12px;border-bottom:1px solid var(--border)}
+th{font-size:.75rem;letter-spacing:.06em;text-transform:uppercase;color:var(--subtle);font-weight:650;background:#f8fafc}
+.num{display:inline-grid;place-items:center;width:24px;height:24px;border-radius:50%;background:var(--k,var(--ink));color:#fff;font-size:.75rem;font-weight:700}
+.panel{background:var(--surface);border:1px solid var(--border);border-radius:16px;box-shadow:var(--shadow);padding:18px;margin-top:16px}
+.panel>.diagram-container{border:0}
+.panel>.table-wrap{margin:-18px;margin-top:-18px}
+.panel table th:first-child,.panel table td:first-child{padding-left:18px}
+.caption{color:var(--muted);font-size:.92rem;margin-top:12px;max-width:95ch}
+.tag{display:inline-flex;align-items:center;font-size:.74rem;font-weight:650;padding:2px 9px;border-radius:999px;white-space:nowrap;background:#f1f5f9;color:#334155;border:1px solid #cbd5e1}
+.tag.inf{background:var(--alert-bg);color:var(--alert);border:1px dashed var(--alert-bd)}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:16px}
+.stat{background:var(--surface);border:1px solid var(--border);border-left:4px solid var(--k,var(--brand));border-radius:var(--radius);padding:14px 18px;box-shadow:var(--shadow)}
+.stat b{display:block;font-size:2rem;font-weight:800;color:var(--ink);letter-spacing:-.02em;line-height:1.15}
+.stat span{color:var(--muted);font-size:.92rem}
+.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(290px,1fr));gap:16px}
+.card{display:flex;flex-direction:column;gap:8px;background:var(--surface);border:1px solid var(--border);border-top:4px solid var(--k,var(--brand));border-radius:var(--radius);padding:18px;box-shadow:var(--shadow);text-decoration:none;color:inherit;transition:transform .15s,box-shadow .15s}
+a.card:hover{transform:translateY(-2px);box-shadow:0 8px 24px rgba(15,23,42,.1)}
+.card h3{font-size:1.1rem;font-weight:700;color:var(--ink)}
+.card p{color:var(--muted);font-size:.93rem}
+.card .chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:auto;padding-top:4px}
+.card .chips code{font-size:.74rem}
+.card .go{margin-top:auto;font-weight:600;color:var(--brand);font-size:.9rem}
+.cards-5{grid-template-columns:repeat(auto-fill,minmax(230px,1fr))}
+.nowrap{white-space:nowrap}
+.vm{display:inline-block;width:11px;height:11px;border-radius:50%;flex:none;position:relative;vertical-align:middle}
+.vm.user{background:var(--vis-user)}
+.vm.masked{background:#fff;box-shadow:inset 0 0 0 2px var(--vis-user)}
+.vm.reviewer{background:var(--vis-reviewer)}
+.vm.never{background:#fff;box-shadow:inset 0 0 0 2px var(--vis-never)}
+.vm.never::after{content:"";position:absolute;left:-1px;right:-1px;top:50%;border-top:2px solid var(--vis-never);transform:rotate(-45deg)}
+.vis-chips{display:flex;flex-wrap:wrap;gap:6px}
+.vis-chip{display:inline-flex;align-items:center;gap:6px;font-size:.8rem;white-space:nowrap;cursor:help;border-bottom:1px dotted var(--border)}
+details.ev{margin-top:12px}
+details.ev ul{margin-top:6px}
+ul.notes{display:grid;gap:8px;padding-left:1.2rem;color:var(--text);max-width:95ch}
+.note{margin-top:32px;padding:16px 18px;border-radius:var(--radius);background:#eef2ff;color:#3730a3;font-size:.95rem}
+footer{border-top:1px solid var(--border);padding:20px 0 32px;color:var(--subtle);font-size:.82rem}
+@media (max-width:640px){.wrap{padding:0 16px}.hero{padding:28px 0 24px}.flow,.api-card{padding:14px}.tabs>a,.menu>button{padding:6px 8px}}
+@media print{.topbar{position:static}.diagram-container{overflow:visible}}
+</style>
+</head>
+<body>
+<header class="topbar"><div class="wrap">
+<a class="brand" href="index.html"><span class="logo" aria-hidden="true">◆</span>Orion Jurídico <small>Mapa de Dados</small></a>
+<nav class="tabs" aria-label="Seções"><a href="index.html">Início</a><a href="conceitual.html" aria-current="page">Visão conceitual</a><a href="origem-dos-dados.html">Origem dos dados</a><div class="menu"><button type="button" aria-haspopup="true">Domínios</button><div class="menu-list"><a href="dominios/escritorios.html">Escritórios e Acesso</a><a href="dominios/identidade.html">Identidade e Sessões</a><a href="dominios/oab.html">Verificação da OAB</a><a href="dominios/coleta.html">Coleta Processual</a><a href="dominios/prazos.html">Prazos Processuais</a><a href="dominios/representacao.html">Representação</a><a href="dominios/plataforma.html">Plataforma (transversal)</a></div></div><a href="erd/">Liam ERD ↗</a></nav>
+</div></header>
+<section class="hero"><div class="wrap">
+<p class="eyebrow">Diagramas conceituais</p>
+<h1>Visão conceitual do modelo de dados</h1>
+<p class="lead">Primeiro, o mapa de onde cada tabela mora. Depois, como os domínios dependem uns dos outros. Clique num domínio para abrir o diagrama dele.</p>
+<nav class="jump" aria-label="Nesta página"><a href="#mapa-global">Mapa global</a><a href="#entre-dominios">Relacionamentos entre domínios</a></nav>
+</div></section>
+<main><div class="wrap">
+<section class="section" id="mapa-global" style="margin-top:0"><div class="section-head"><h2>Mapa global</h2></div><p class="section-intro">As 28 tabelas agrupadas nos sete domínios de negócio, com o nome em português e o nome técnico. Prazos Processuais é o núcleo do produto.</p>
+<div class="panel"><div class="diagram-container"><svg viewBox="0 0 1000 556" xmlns="http://www.w3.org/2000/svg" role="img" aria-labelledby="visao-global-title visao-global-desc" style="width:100%;min-width:1000px;max-width:1280px">
+<title id="visao-global-title">Mapa global de dados</title>
+<desc id="visao-global-desc">As 28 tabelas do sistema agrupadas nos sete domínios de negócio, com nome em português e nome técnico.</desc>
+<rect width="100%" height="100%" fill="#fbfcfe"/>
+<a href="dominios/escritorios.html">
+<rect x="40" y="40" width="220" height="240" rx="10" fill="#ffffff" stroke="#a5b4fc" stroke-width="1.5"/>
+<path d="M 40.75,92 V 50 Q 40.75,40.75 50,40.75 H 250 Q 259.25,40.75 259.25,50 V 92 Z" fill="#eef2ff"/>
+<text x="56" y="60" fill="#4338ca" font-size="9" font-weight="700" font-family="Inter, 'Segoe UI', system-ui, sans-serif" letter-spacing="0.08em">DOMÍNIO</text>
+<text x="56" y="80" fill="#0f172a" font-size="14" font-weight="650" font-family="Inter, 'Segoe UI', system-ui, sans-serif">Escritórios e Acesso</text>
+<line x1="40" y1="92" x2="260" y2="92" stroke="#a5b4fc" stroke-width="1"/>
+<text x="56" y="112" fill="#0f172a" font-size="12" font-weight="600" font-family="Inter, 'Segoe UI', system-ui, sans-serif">Escritório</text>
+<text x="56" y="126" fill="#64748b" font-size="10" font-family="ui-monospace, 'Cascadia Mono', Consolas, monospace">tenants</text>
+<text x="56" y="148" fill="#0f172a" font-size="12" font-weight="600" font-family="Inter, 'Segoe UI', system-ui, sans-serif">Usuário do escritório</text>
+<text x="56" y="162" fill="#64748b" font-size="10" font-family="ui-monospace, 'Cascadia Mono', Consolas, monospace">users</text>
+<text x="56" y="184" fill="#0f172a" font-size="12" font-weight="600" font-family="Inter, 'Segoe UI', system-ui, sans-serif">Perfil de acesso</text>
+<text x="56" y="198" fill="#64748b" font-size="10" font-family="ui-monospace, 'Cascadia Mono', Consolas, monospace">access_profiles</text>
+<text x="56" y="220" fill="#0f172a" font-size="12" font-weight="600" font-family="Inter, 'Segoe UI', system-ui, sans-serif">Vínculo de acesso</text>
+<text x="56" y="234" fill="#64748b" font-size="10" font-family="ui-monospace, 'Cascadia Mono', Consolas, monospace">memberships</text>
+<text x="56" y="256" fill="#0f172a" font-size="12" font-weight="600" font-family="Inter, 'Segoe UI', system-ui, sans-serif">Capacidade do perfil</text>
+<text x="56" y="270" fill="#64748b" font-size="10" font-family="ui-monospace, 'Cascadia Mono', Consolas, monospace">profile_capabilities</text>
+</a>
+<a href="dominios/identidade.html">
+<rect x="280" y="40" width="220" height="204" rx="10" fill="#ffffff" stroke="#a5b4fc" stroke-width="1.5"/>
+<path d="M 280.75,92 V 50 Q 280.75,40.75 290,40.75 H 490 Q 499.25,40.75 499.25,50 V 92 Z" fill="#eef2ff"/>
+<text x="296" y="60" fill="#4338ca" font-size="9" font-weight="700" font-family="Inter, 'Segoe UI', system-ui, sans-serif" letter-spacing="0.08em">DOMÍNIO</text>
+<text x="296" y="80" fill="#0f172a" font-size="14" font-weight="650" font-family="Inter, 'Segoe UI', system-ui, sans-serif">Identidade e Sessões</text>
+<line x1="280" y1="92" x2="500" y2="92" stroke="#a5b4fc" stroke-width="1"/>
+<text x="296" y="112" fill="#0f172a" font-size="12" font-weight="600" font-family="Inter, 'Segoe UI', system-ui, sans-serif">Identidade Global</text>
+<text x="296" y="126" fill="#64748b" font-size="10" font-family="ui-monospace, 'Cascadia Mono', Consolas, monospace">identities</text>
+<text x="296" y="148" fill="#0f172a" font-size="12" font-weight="600" font-family="Inter, 'Segoe UI', system-ui, sans-serif">Sessão autenticada</text>
+<text x="296" y="162" fill="#64748b" font-size="10" font-family="ui-monospace, 'Cascadia Mono', Consolas, monospace">auth_sessions</text>
+<text x="296" y="184" fill="#0f172a" font-size="12" font-weight="600" font-family="Inter, 'Segoe UI', system-ui, sans-serif">Token de e-mail</text>
+<text x="296" y="198" fill="#64748b" font-size="10" font-family="ui-monospace, 'Cascadia Mono', Consolas, monospace">auth_tokens</text>
+<text x="296" y="220" fill="#0f172a" font-size="12" font-weight="600" font-family="Inter, 'Segoe UI', system-ui, sans-serif">Rascunho de cadastro</text>
+<text x="296" y="234" fill="#64748b" font-size="10" font-family="ui-monospace, 'Cascadia Mono', Consolas, monospace">signup_drafts</text>
+</a>
+<a href="dominios/oab.html">
+<rect x="520" y="40" width="220" height="240" rx="10" fill="#ffffff" stroke="#a5b4fc" stroke-width="1.5"/>
+<path d="M 520.75,92 V 50 Q 520.75,40.75 530,40.75 H 730 Q 739.25,40.75 739.25,50 V 92 Z" fill="#eef2ff"/>
+<text x="536" y="60" fill="#4338ca" font-size="9" font-weight="700" font-family="Inter, 'Segoe UI', system-ui, sans-serif" letter-spacing="0.08em">DOMÍNIO</text>
+<text x="536" y="80" fill="#0f172a" font-size="14" font-weight="650" font-family="Inter, 'Segoe UI', system-ui, sans-serif">Verificação da OAB</text>
+<line x1="520" y1="92" x2="740" y2="92" stroke="#a5b4fc" stroke-width="1"/>
+<text x="536" y="112" fill="#0f172a" font-size="12" font-weight="600" font-family="Inter, 'Segoe UI', system-ui, sans-serif">Pedido de Verificação da OAB</text>
+<text x="536" y="126" fill="#64748b" font-size="10" font-family="ui-monospace, 'Cascadia Mono', Consolas, monospace">oab_claims</text>
+<text x="536" y="148" fill="#0f172a" font-size="12" font-weight="600" font-family="Inter, 'Segoe UI', system-ui, sans-serif">Declaração de titularidade</text>
+<text x="536" y="162" fill="#64748b" font-size="10" font-family="ui-monospace, 'Cascadia Mono', Consolas, monospace">oab_declarations</text>
+<text x="536" y="184" fill="#0f172a" font-size="12" font-weight="600" font-family="Inter, 'Segoe UI', system-ui, sans-serif">Evidência de verificação</text>
+<text x="536" y="198" fill="#64748b" font-size="10" font-family="ui-monospace, 'Cascadia Mono', Consolas, monospace">oab_verification_evidence</text>
+<text x="536" y="220" fill="#0f172a" font-size="12" font-weight="600" font-family="Inter, 'Segoe UI', system-ui, sans-serif">Evento de verificação</text>
+<text x="536" y="234" fill="#64748b" font-size="10" font-family="ui-monospace, 'Cascadia Mono', Consolas, monospace">oab_verification_events</text>
+<text x="536" y="256" fill="#0f172a" font-size="12" font-weight="600" font-family="Inter, 'Segoe UI', system-ui, sans-serif">Revisor de Verificação</text>
+<text x="536" y="270" fill="#64748b" font-size="10" font-family="ui-monospace, 'Cascadia Mono', Consolas, monospace">platform_reviewers</text>
+</a>
+<a href="dominios/plataforma.html">
+<rect x="760" y="40" width="220" height="240" rx="10" fill="#ffffff" stroke="#a5b4fc" stroke-width="1.5"/>
+<path d="M 760.75,92 V 50 Q 760.75,40.75 770,40.75 H 970 Q 979.25,40.75 979.25,50 V 92 Z" fill="#eef2ff"/>
+<text x="776" y="60" fill="#4338ca" font-size="9" font-weight="700" font-family="Inter, 'Segoe UI', system-ui, sans-serif" letter-spacing="0.08em">DOMÍNIO</text>
+<text x="776" y="80" fill="#0f172a" font-size="14" font-weight="650" font-family="Inter, 'Segoe UI', system-ui, sans-serif">Plataforma (transversal)</text>
+<line x1="760" y1="92" x2="980" y2="92" stroke="#a5b4fc" stroke-width="1"/>
+<text x="776" y="112" fill="#0f172a" font-size="12" font-weight="600" font-family="Inter, 'Segoe UI', system-ui, sans-serif">Evento de auditoria</text>
+<text x="776" y="126" fill="#64748b" font-size="10" font-family="ui-monospace, 'Cascadia Mono', Consolas, monospace">audit_events</text>
+<text x="776" y="148" fill="#0f172a" font-size="12" font-weight="600" font-family="Inter, 'Segoe UI', system-ui, sans-serif">Evento de saída (outbox)</text>
+<text x="776" y="162" fill="#64748b" font-size="10" font-family="ui-monospace, 'Cascadia Mono', Consolas, monospace">outbox_events</text>
+<text x="776" y="184" fill="#0f172a" font-size="12" font-weight="600" font-family="Inter, 'Segoe UI', system-ui, sans-serif">Efeito aplicado</text>
+<text x="776" y="198" fill="#64748b" font-size="10" font-family="ui-monospace, 'Cascadia Mono', Consolas, monospace">outbox_effects</text>
+<text x="776" y="220" fill="#0f172a" font-size="12" font-weight="600" font-family="Inter, 'Segoe UI', system-ui, sans-serif">Chave de idempotência</text>
+<text x="776" y="234" fill="#64748b" font-size="10" font-family="ui-monospace, 'Cascadia Mono', Consolas, monospace">idempotency_keys</text>
+<text x="776" y="256" fill="#0f172a" font-size="12" font-weight="600" font-family="Inter, 'Segoe UI', system-ui, sans-serif">Migration aplicada</text>
+<text x="776" y="270" fill="#64748b" font-size="10" font-family="ui-monospace, 'Cascadia Mono', Consolas, monospace">schema_migrations</text>
+</a>
+<a href="dominios/coleta.html">
+<rect x="40" y="312" width="220" height="168" rx="10" fill="#ffffff" stroke="#a5b4fc" stroke-width="1.5"/>
+<path d="M 40.75,364 V 322 Q 40.75,312.75 50,312.75 H 250 Q 259.25,312.75 259.25,322 V 364 Z" fill="#eef2ff"/>
+<text x="56" y="332" fill="#4338ca" font-size="9" font-weight="700" font-family="Inter, 'Segoe UI', system-ui, sans-serif" letter-spacing="0.08em">DOMÍNIO</text>
+<text x="56" y="352" fill="#0f172a" font-size="14" font-weight="650" font-family="Inter, 'Segoe UI', system-ui, sans-serif">Coleta Processual</text>
+<line x1="40" y1="364" x2="260" y2="364" stroke="#a5b4fc" stroke-width="1"/>
+<text x="56" y="384" fill="#0f172a" font-size="12" font-weight="600" font-family="Inter, 'Segoe UI', system-ui, sans-serif">Execução de Coleta</text>
+<text x="56" y="398" fill="#64748b" font-size="10" font-family="ui-monospace, 'Cascadia Mono', Consolas, monospace">collection_runs</text>
+<text x="56" y="420" fill="#0f172a" font-size="12" font-weight="600" font-family="Inter, 'Segoe UI', system-ui, sans-serif">Item de coleta</text>
+<text x="56" y="434" fill="#64748b" font-size="10" font-family="ui-monospace, 'Cascadia Mono', Consolas, monospace">collection_items</text>
+<text x="56" y="456" fill="#0f172a" font-size="12" font-weight="600" font-family="Inter, 'Segoe UI', system-ui, sans-serif">Processo Acompanhado</text>
+<text x="56" y="470" fill="#64748b" font-size="10" font-family="ui-monospace, 'Cascadia Mono', Consolas, monospace">tracked_processes</text>
+</a>
+<a href="dominios/prazos.html">
+<rect x="280" y="312" width="220" height="204" rx="10" fill="#ffffff" stroke="#4338ca" stroke-width="2"/>
+<path d="M 280.75,364 V 322 Q 280.75,312.75 290,312.75 H 490 Q 499.25,312.75 499.25,322 V 364 Z" fill="#eef2ff"/>
+<text x="296" y="332" fill="#4338ca" font-size="9" font-weight="700" font-family="Inter, 'Segoe UI', system-ui, sans-serif" letter-spacing="0.08em">DOMÍNIO · NÚCLEO</text>
+<text x="296" y="352" fill="#0f172a" font-size="14" font-weight="650" font-family="Inter, 'Segoe UI', system-ui, sans-serif">Prazos Processuais</text>
+<line x1="280" y1="364" x2="500" y2="364" stroke="#a5b4fc" stroke-width="1"/>
+<text x="296" y="384" fill="#0f172a" font-size="12" font-weight="600" font-family="Inter, 'Segoe UI', system-ui, sans-serif">Prazo processual</text>
+<text x="296" y="398" fill="#64748b" font-size="10" font-family="ui-monospace, 'Cascadia Mono', Consolas, monospace">process_deadlines</text>
+<text x="296" y="420" fill="#0f172a" font-size="12" font-weight="600" font-family="Inter, 'Segoe UI', system-ui, sans-serif">Revisão do prazo</text>
+<text x="296" y="434" fill="#64748b" font-size="10" font-family="ui-monospace, 'Cascadia Mono', Consolas, monospace">process_deadline_revisions</text>
+<text x="296" y="456" fill="#0f172a" font-size="12" font-weight="600" font-family="Inter, 'Segoe UI', system-ui, sans-serif">Expectativa de Prazo</text>
+<text x="296" y="470" fill="#64748b" font-size="10" font-family="ui-monospace, 'Cascadia Mono', Consolas, monospace">deadline_expectations</text>
+<text x="296" y="492" fill="#0f172a" font-size="12" font-weight="600" font-family="Inter, 'Segoe UI', system-ui, sans-serif">Busca automática de prazos</text>
+<text x="296" y="506" fill="#64748b" font-size="10" font-family="ui-monospace, 'Cascadia Mono', Consolas, monospace">deadline_automation_runs</text>
+</a>
+<a href="dominios/representacao.html">
+<rect x="520" y="312" width="220" height="132" rx="10" fill="#ffffff" stroke="#a5b4fc" stroke-width="1.5"/>
+<path d="M 520.75,364 V 322 Q 520.75,312.75 530,312.75 H 730 Q 739.25,312.75 739.25,322 V 364 Z" fill="#eef2ff"/>
+<text x="536" y="332" fill="#4338ca" font-size="9" font-weight="700" font-family="Inter, 'Segoe UI', system-ui, sans-serif" letter-spacing="0.08em">DOMÍNIO</text>
+<text x="536" y="352" fill="#0f172a" font-size="14" font-weight="650" font-family="Inter, 'Segoe UI', system-ui, sans-serif">Representação</text>
+<line x1="520" y1="364" x2="740" y2="364" stroke="#a5b4fc" stroke-width="1"/>
+<text x="536" y="384" fill="#0f172a" font-size="12" font-weight="600" font-family="Inter, 'Segoe UI', system-ui, sans-serif">Advogado Monitorado</text>
+<text x="536" y="398" fill="#64748b" font-size="10" font-family="ui-monospace, 'Cascadia Mono', Consolas, monospace">monitored_advocates</text>
+<text x="536" y="420" fill="#0f172a" font-size="12" font-weight="600" font-family="Inter, 'Segoe UI', system-ui, sans-serif">Vínculo de Representação</text>
+<text x="536" y="434" fill="#64748b" font-size="10" font-family="ui-monospace, 'Cascadia Mono', Consolas, monospace">process_representations</text>
+</a>
+</svg></div></div></section>
+<section class="section" id="entre-dominios"><div class="section-head"><h2>Relacionamentos entre domínios</h2></div><p class="section-intro">Quem depende de quem. Clique num domínio para abrir o diagrama dele.</p>
+<div class="legend-bar"><b>Como ler</b><span class="lg"><span class="sw" style="background:var(--domain-bg);border-color:var(--domain)"></span>Domínio</span><span class="lg"><span class="sw" style="background:var(--domain-bg);border-color:var(--domain);border-width:2.5px"></span>Domínio raiz (escritório)</span><span class="lg"><span class="ln"></span>Há FK explícita</span><span class="lg"><span class="ln dash" style="border-top-color:var(--alert)"></span>Só inferido no código</span></div>
+<div class="panel"><div class="diagram-container"><svg viewBox="0 0 1000 624" xmlns="http://www.w3.org/2000/svg" role="img" aria-labelledby="relacoes-dominios-title relacoes-dominios-desc" style="width:100%;min-width:1000px;max-width:1280px">
+<title id="relacoes-dominios-title">Relacionamentos entre domínios</title>
+<desc id="relacoes-dominios-desc">Os sete domínios de dados e as ligações entre eles, distinguindo chaves estrangeiras explícitas de relacionamentos inferidos no código.</desc>
+<rect width="100%" height="100%" fill="#fbfcfe"/>
+<path d="M 200,124 L 200,272 Q 200,280 208,280 L 400,280" fill="none" stroke="#64748b" stroke-width="1.5"/>
+<path d="M 500,124 L 500,260" fill="none" stroke="#64748b" stroke-width="1.5"/>
+<path d="M 400,92 L 320,92" fill="none" stroke="#64748b" stroke-width="1.5"/>
+<path d="M 320,108 L 400,108" fill="none" stroke="#c2410c" stroke-width="1.5" stroke-dasharray="5,4"/>
+<path d="M 800,124 L 800,272 Q 800,280 792,280 L 620,280" fill="none" stroke="#64748b" stroke-width="1.5"/>
+<path d="M 200,460 L 200,320 Q 200,312 208,312 L 400,312" fill="none" stroke="#64748b" stroke-width="1.5"/>
+<path d="M 500,460 L 500,324" fill="none" stroke="#64748b" stroke-width="1.5"/>
+<path d="M 800,460 L 800,320 Q 800,312 792,312 L 620,312" fill="none" stroke="#64748b" stroke-width="1.5"/>
+<path d="M 400,492 L 320,492" fill="none" stroke="#c2410c" stroke-width="1.5" stroke-dasharray="5,4"/>
+<path d="M 700,492 L 620,492" fill="none" stroke="#c2410c" stroke-width="1.5" stroke-dasharray="5,4"/>
+<path d="M 800,524 L 800,560 Q 800,568 792,568 L 208,568 Q 200,568 200,560 L 200,524" fill="none" stroke="#c2410c" stroke-width="1.5" stroke-dasharray="5,4"/>
+<a href="dominios/identidade.html">
+<rect x="100" y="60" width="220" height="64" rx="10" fill="#ffffff" stroke="#a5b4fc" stroke-width="1.5"/>
+<text x="116" y="82" fill="#4338ca" font-size="9" font-weight="700" font-family="Inter, 'Segoe UI', system-ui, sans-serif" letter-spacing="0.08em">DOMÍNIO · 4 TABELAS</text>
+<text x="116" y="104" fill="#0f172a" font-size="14" font-weight="650" font-family="Inter, 'Segoe UI', system-ui, sans-serif">Identidade e Sessões</text>
+</a>
+<a href="dominios/oab.html">
+<rect x="400" y="60" width="220" height="64" rx="10" fill="#ffffff" stroke="#a5b4fc" stroke-width="1.5"/>
+<text x="416" y="82" fill="#4338ca" font-size="9" font-weight="700" font-family="Inter, 'Segoe UI', system-ui, sans-serif" letter-spacing="0.08em">DOMÍNIO · 5 TABELAS</text>
+<text x="416" y="104" fill="#0f172a" font-size="14" font-weight="650" font-family="Inter, 'Segoe UI', system-ui, sans-serif">Verificação da OAB</text>
+</a>
+<a href="dominios/plataforma.html">
+<rect x="700" y="60" width="220" height="64" rx="10" fill="#ffffff" stroke="#a5b4fc" stroke-width="1.5"/>
+<text x="716" y="82" fill="#4338ca" font-size="9" font-weight="700" font-family="Inter, 'Segoe UI', system-ui, sans-serif" letter-spacing="0.08em">DOMÍNIO · 5 TABELAS</text>
+<text x="716" y="104" fill="#0f172a" font-size="14" font-weight="650" font-family="Inter, 'Segoe UI', system-ui, sans-serif">Plataforma (transversal)</text>
+</a>
+<a href="dominios/escritorios.html">
+<rect x="400" y="260" width="220" height="64" rx="10" fill="#eef2ff" stroke="#4338ca" stroke-width="2"/>
+<text x="416" y="282" fill="#4338ca" font-size="9" font-weight="700" font-family="Inter, 'Segoe UI', system-ui, sans-serif" letter-spacing="0.08em">DOMÍNIO · 5 TABELAS</text>
+<text x="416" y="304" fill="#0f172a" font-size="14" font-weight="650" font-family="Inter, 'Segoe UI', system-ui, sans-serif">Escritórios e Acesso</text>
+</a>
+<a href="dominios/coleta.html">
+<rect x="100" y="460" width="220" height="64" rx="10" fill="#ffffff" stroke="#a5b4fc" stroke-width="1.5"/>
+<text x="116" y="482" fill="#4338ca" font-size="9" font-weight="700" font-family="Inter, 'Segoe UI', system-ui, sans-serif" letter-spacing="0.08em">DOMÍNIO · 3 TABELAS</text>
+<text x="116" y="504" fill="#0f172a" font-size="14" font-weight="650" font-family="Inter, 'Segoe UI', system-ui, sans-serif">Coleta Processual</text>
+</a>
+<a href="dominios/prazos.html">
+<rect x="400" y="460" width="220" height="64" rx="10" fill="#ffffff" stroke="#a5b4fc" stroke-width="1.5"/>
+<text x="416" y="482" fill="#4338ca" font-size="9" font-weight="700" font-family="Inter, 'Segoe UI', system-ui, sans-serif" letter-spacing="0.08em">DOMÍNIO · 4 TABELAS</text>
+<text x="416" y="504" fill="#0f172a" font-size="14" font-weight="650" font-family="Inter, 'Segoe UI', system-ui, sans-serif">Prazos Processuais</text>
+</a>
+<a href="dominios/representacao.html">
+<rect x="700" y="460" width="220" height="64" rx="10" fill="#ffffff" stroke="#a5b4fc" stroke-width="1.5"/>
+<text x="716" y="482" fill="#4338ca" font-size="9" font-weight="700" font-family="Inter, 'Segoe UI', system-ui, sans-serif" letter-spacing="0.08em">DOMÍNIO · 2 TABELAS</text>
+<text x="716" y="504" fill="#0f172a" font-size="14" font-weight="650" font-family="Inter, 'Segoe UI', system-ui, sans-serif">Representação</text>
+</a>
+</svg></div></div>
+<div class="panel"><div class="table-wrap"><table><thead><tr><th>Tipo</th><th>Domínios</th><th>O que liga</th></tr></thead><tbody><tr><td><span class="tag">FK explícita</span></td><td>Identidade e Sessões ↔ Escritórios e Acesso</td><td>users.identity_id → identities</td></tr>
+<tr><td><span class="tag">FK explícita</span></td><td>Verificação da OAB ↔ Escritórios e Acesso</td><td>oab_claims (user_id, tenant_id) → users; → tenants</td></tr>
+<tr><td><span class="tag">FK explícita</span></td><td>Verificação da OAB ↔ Identidade e Sessões</td><td>oab_claims, eventos, evidências e revisores → identities</td></tr>
+<tr><td><span class="tag inf">Inferido</span></td><td>Identidade e Sessões ↔ Verificação da OAB</td><td>signup_drafts origina oab_claims na confirmação do cadastro</td></tr>
+<tr><td><span class="tag">FK explícita</span></td><td>Plataforma (transversal) ↔ Escritórios e Acesso</td><td>audit_events, outbox_*, idempotency_keys → tenants (FK); audit_events.actor_user_id → users (inferido)</td></tr>
+<tr><td><span class="tag">FK explícita</span></td><td>Coleta Processual ↔ Escritórios e Acesso</td><td>collection_runs.requested_by → users; tabelas → tenants</td></tr>
+<tr><td><span class="tag">FK explícita</span></td><td>Prazos Processuais ↔ Escritórios e Acesso</td><td>decided_by, actor_user_id, confirmed_by, requested_by → users; tabelas → tenants</td></tr>
+<tr><td><span class="tag">FK explícita</span></td><td>Representação ↔ Escritórios e Acesso</td><td>created_by, deactivated_by, declared_by, ended_by → users; tabelas → tenants</td></tr>
+<tr><td><span class="tag inf">Inferido</span></td><td>Prazos Processuais ↔ Coleta Processual</td><td>process_deadlines.process_number ↔ tracked_processes (sigilo)</td></tr>
+<tr><td><span class="tag inf">Inferido</span></td><td>Representação ↔ Prazos Processuais</td><td>process_representations.process_number ↔ process_deadlines (polo)</td></tr>
+<tr><td><span class="tag inf">Inferido</span></td><td>Representação ↔ Coleta Processual</td><td>process_representations.process_number ↔ tracked_processes (sigilo)</td></tr></tbody></table></div></div>
+<p class="note">Quase todas as tabelas têm <code>tenant_id → tenants</code>. As exceções ficam acima do escritório: <code>identities</code>, <code>auth_tokens</code>, <code>signup_drafts</code>, as tabelas filhas de <code>oab_claims</code>, <code>platform_reviewers</code>, <code>profile_capabilities</code> (isolada pelo perfil) e <code>schema_migrations</code>. As FKs internas de cada domínio são compostas com <code>tenant_id</code>, como <code>(user_id, tenant_id) → users(id, tenant_id)</code>, o que impede apontar para um registro de outro escritório.</p></section>
+</div></main>
+<footer><div class="wrap">Gerado por scripts/data-model/build-docs.mjs a partir de schema.sql (sha256 37169cada9cf). Não edite à mão.</div></footer>
+<script>
+document.querySelectorAll('.flow').forEach(function (flow) {
+  function mark(step, on) {
+    flow.classList.toggle('hov', on);
+    flow.querySelectorAll('[data-step="' + step + '"]').forEach(function (el) { el.classList.toggle('hl', on); });
+  }
+  flow.querySelectorAll('[data-step]').forEach(function (el) {
+    el.addEventListener('mouseenter', function () { mark(el.dataset.step, true); });
+    el.addEventListener('mouseleave', function () { mark(el.dataset.step, false); });
+  });
+});
+
+</script>
+</body>
+</html>

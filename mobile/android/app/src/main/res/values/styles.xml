@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <style name="Orion" parent="@android:style/Theme.Material.Light.NoActionBar">
+        <item name="android:colorPrimary">@color/orion_pri</item>
+        <item name="android:colorPrimaryDark">@color/orion_soft</item>
+        <item name="android:colorAccent">@color/orion_acc</item>
+        <item name="android:windowBackground">@color/orion_bg</item>
+        <item name="android:statusBarColor">@color/orion_soft</item>
+        <item name="android:windowLightStatusBar">true</item>
+    </style>
+</resources>

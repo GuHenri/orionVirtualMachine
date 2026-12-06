@@ -1,0 +1,20 @@
+{
+  "generatedAt": "2026-09-03",
+  "verdict": "ORION_JIRA_CONFLUENCE_REALIGNMENT_APPROVED_WITH_SPRINT_CLOSURE_PENDING",
+  "eap": ["1.1", "1.2", "1.5", "1.6"],
+  "jira": {
+    "project": "OJ",
+    "totalIssues": 84,
+    "types": { "epics": 10, "tasks": 45, "stories": 29 },
+    "assignees": { "IgorRocha": 28, "JoaoGabriel": 40, "GustavoH": 16 },
+    "priorities": { "Highest": 14, "High": 44, "Medium": 26 },
+    "foundationDone": ["OJ-17", "OJ-18", "OJ-19", "OJ-20", "OJ-21", "OJ-24", "OJ-67", "OJ-70", "OJ-74", "OJ-75", "OJ-77"],
+    "governanceIssue": "OJ-84",
+    "sprintsConfigured": 10,
+    "sprint1Started": false,
+    "sprint0RClosurePending": true
+  },
+  "confluence": { "space": "OJD", "pagesReviewed": 10, "pagesUpdated": 10 },
+  "futureScope": ["Sprint 9 - Financeiro", "Sprint 10 - Portal", "Sprint 11 - Integracoes"],
+  "controls": { "commit": false, "push": false, "deploy": false }
+}

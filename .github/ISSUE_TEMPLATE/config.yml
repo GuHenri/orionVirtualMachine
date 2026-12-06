@@ -1,0 +1,5 @@
+blank_issues_enabled: false
+contact_links:
+  - name: Guia dos alunos
+    url: https://github.com/CAMPUSCEUB/DIRETRIZES
+    about: Leia as diretrizes institucionais e o Guia dos Alunos antes de abrir uma issue.

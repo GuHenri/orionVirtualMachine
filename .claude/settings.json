@@ -1,0 +1,20 @@
+﻿{
+  "enabledPlugins": {
+    "ralph-loop@anthropic-plugin-directory": true
+  },
+  "permissions": {
+    "allow": [
+      "Bash(powershell -NoProfile -ExecutionPolicy Bypass -File scripts/github/project-sync.ps1 *)",
+      "Bash(powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/github/project-sync.ps1 *)",
+      "Bash(node scripts/github/project-sync.mjs *)",
+      "Bash(powershell -NoProfile -ExecutionPolicy Bypass -File scripts/setup-agents.ps1*)",
+      "Bash(npm run *)",
+      "Bash(npx vitest *)",
+      "Bash(git status*)",
+      "Bash(git diff*)",
+      "Bash(git log*)",
+      "Bash(git branch*)",
+      "Bash(git worktree*)"
+    ]
+  }
+}

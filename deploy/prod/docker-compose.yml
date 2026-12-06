@@ -1,0 +1,137 @@
+# Produção em uma VM Linux (Azure, Ubuntu 24.04). Uso: ver deploy/prod/RUNBOOK.md.
+# Somente o Caddy publica portas (80/443); Postgres, API, worker e web ficam na rede interna.
+name: orion
+
+# Rotação de logs: sem isto o disco da VM enche com o tempo.
+x-logging: &logging
+  driver: json-file
+  options:
+    max-size: "10m"
+    max-file: "5"
+
+x-app: &app
+  image: orion-juridico:prod
+  restart: unless-stopped
+  init: true
+  logging: *logging
+
+services:
+  postgres:
+    image: pgvector/pgvector:pg16
+    restart: unless-stopped
+    logging: *logging
+    environment:
+      POSTGRES_USER: juridico
+      POSTGRES_PASSWORD: ${OWNER_PASSWORD:?rode bash gerar-env.sh}
+      POSTGRES_DB: juridico_ia
+      JURIDICO_APP_PASSWORD: ${APP_PASSWORD:?rode bash gerar-env.sh}
+      JURIDICO_WORKER_PASSWORD: ${WORKER_PASSWORD:?rode bash gerar-env.sh}
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+      - ../../docker/postgres/init-roles.sh:/docker-entrypoint-initdb.d/01-init-roles.sh:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U juridico -d juridico_ia"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+
+  migrate:
+    <<: *app
+    # A imagem é construída uma única vez, aqui; api, worker e web reutilizam orion-juridico:prod.
+    build:
+      context: ../..
+      dockerfile: deploy/prod/Dockerfile
+    restart: "no"
+    working_dir: /app/apps/api
+    command: ["npm", "run", "migration:run"]
+    environment:
+      DATABASE_URL: ${DATABASE_URL:?rode bash gerar-env.sh}
+    depends_on:
+      postgres: { condition: service_healthy }
+
+  api:
+    <<: *app
+    working_dir: /app/apps/api
+    command: ["npm", "run", "start"]
+    environment: &runtime
+      NODE_ENV: production
+      API_PORT: "3001"
+      WEB_ORIGIN: https://${ORION_DOMINIO:?rode bash gerar-env.sh}
+      SITE_URL: https://${ORION_DOMINIO}
+      API_URL: http://api:3001
+      COOKIE_SECURE: "true"
+      SESSION_SECRET: ${SESSION_SECRET}
+      ADVOCATE_ID_KEYRING: ${ADVOCATE_ID_KEYRING}
+      DATABASE_APP_URL: ${DATABASE_APP_URL}
+      AUTH_TRUST_FORWARDED_FOR: "true"
+      MAIL_PROVIDER: ${MAIL_PROVIDER:-resend}
+      MAIL_FROM: ${MAIL_FROM:-}
+      RESEND_API_KEY: ${RESEND_API_KEY:-}
+      # Funções externas: desligadas até decisão explícita (ver RUNBOOK.md).
+      PRAZOS_ENABLED: ${PRAZOS_ENABLED:-false}
+      LEGAL_LAB_ENABLED: "false"
+      AUTH_OAB_LOOKUP: ${AUTH_OAB_LOOKUP:-off}
+    healthcheck:
+      test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:3001/v1/ready').then(r=>process.exit(r.ok?0:1),()=>process.exit(1))"]
+      interval: 10s
+      timeout: 5s
+      retries: 6
+      start_period: 90s
+    depends_on:
+      migrate: { condition: service_completed_successfully }
+
+  worker:
+    <<: *app
+    working_dir: /app/apps/worker
+    command: ["npm", "run", "start"]
+    environment:
+      NODE_ENV: production
+      WORKER_LOOP: "1"
+      WORKER_DATABASE_URL: ${WORKER_DATABASE_URL}
+      WEB_ORIGIN: https://${ORION_DOMINIO}
+      SITE_URL: https://${ORION_DOMINIO}
+    depends_on:
+      migrate: { condition: service_completed_successfully }
+
+  web:
+    <<: *app
+    # A API escuta só em 127.0.0.1 (apps/api/src/main.ts); o site compartilha a rede dela para alcançá-la em
+    # loopback, e nenhum outro contêiner chega à API. Por isso o Caddy fala com `api:3000` (porta do site).
+    network_mode: "service:api"
+    working_dir: /app/apps/web
+    command: ["node", "/app/node_modules/next/dist/bin/next", "start", "--hostname", "0.0.0.0", "--port", "3000"]
+    environment:
+      NODE_ENV: production
+      WEB_ORIGIN: https://${ORION_DOMINIO}
+      SITE_URL: https://${ORION_DOMINIO}
+      API_URL: http://127.0.0.1:3001
+    healthcheck:
+      test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:3000/login').then(r=>process.exit(r.status<500?0:1),()=>process.exit(1))"]
+      interval: 10s
+      timeout: 5s
+      retries: 6
+      start_period: 60s
+    depends_on:
+      api: { condition: service_healthy }
+
+  caddy:
+    image: caddy:2
+    restart: unless-stopped
+    logging: *logging
+    # Só TCP 80 e 443 (as portas liberadas no Azure); sem HTTP/3 (UDP 443).
+    ports:
+      - "80:80"
+      - "443:443"
+    environment:
+      ORION_DOMINIO: ${ORION_DOMINIO}
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy_data:/data
+      - caddy_config:/config
+    depends_on:
+      web: { condition: service_healthy }
+
+volumes:
+  pgdata:
+  caddy_data:
+  caddy_config:

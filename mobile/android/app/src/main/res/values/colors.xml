@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Tema "navy" de packages/design-system (os mesmos valores de Tema.java). -->
+    <color name="orion_bg">#FAF8F5</color>
+    <color name="orion_soft">#F1EEE9</color>
+    <color name="orion_pri">#25345A</color>
+    <color name="orion_acc">#3F5FC4</color>
+    <color name="ic_launcher_background">#25345A</color>
+</resources>

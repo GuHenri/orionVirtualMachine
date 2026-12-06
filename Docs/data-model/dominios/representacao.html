@@ -1,0 +1,370 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Representação · Mapa de Dados</title>
+<style>
+@font-face{font-family:Inter;font-style:normal;font-display:swap;font-weight:100 900;src:url(../assets/fonts/inter-latin-wght-normal.woff2) format('woff2');unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
+@font-face{font-family:Inter;font-style:normal;font-display:swap;font-weight:100 900;src:url(../assets/fonts/inter-latin-ext-wght-normal.woff2) format('woff2');unicode-range:U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C0,U+2113,U+2C60-2C7F,U+A720-A7FF}
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{--bg:#f6f7fb;--surface:#ffffff;--ink:#0f172a;--text:#1e293b;--muted:#475569;--subtle:#64748b;--border:#e2e8f0;--brand:#4338ca;--source:#1d4ed8;--source-bg:#eff6ff;--source-bd:#93c5fd;--step:#6d28d9;--step-bg:#f5f3ff;--step-bd:#c4b5fd;--store:#047857;--store-bg:#ecfdf5;--store-bd:#6ee7b7;--discard:#475569;--discard-bg:#f8fafc;--discard-bd:#94a3b8;--alert:#c2410c;--alert-bg:#fff7ed;--alert-bd:#fdba74;--domain:#4338ca;--domain-bg:#eef2ff;--domain-bd:#a5b4fc;--final:#334155;--final-bg:#f1f5f9;--final-bd:#94a3b8;
+--vis-user:#0e7490;--vis-reviewer:#a21caf;--vis-never:#94a3b8;
+--ui:Inter, 'Segoe UI', system-ui, sans-serif;--code:ui-monospace, 'Cascadia Mono', Consolas, monospace;--radius:12px;--shadow:0 1px 2px rgba(15,23,42,.06),0 4px 16px rgba(15,23,42,.05)}
+html{scroll-behavior:smooth;scroll-padding-top:72px}
+body{font-family:var(--ui);background:var(--bg);color:var(--text);font-size:16px;line-height:1.6;-webkit-font-smoothing:antialiased}
+a{color:var(--brand)}
+code{font-family:var(--code);font-size:.85em;background:#eef2ff;color:#3730a3;padding:.05em .35em;border-radius:4px}
+.wrap{max-width:1360px;margin:0 auto;padding:0 24px}
+
+.topbar{position:sticky;top:0;z-index:20;background:#0f172a;color:#e2e8f0;border-bottom:1px solid #1e293b}
+.topbar .wrap{display:flex;align-items:center;gap:24px;min-height:56px;flex-wrap:wrap}
+.brand{display:flex;align-items:center;gap:10px;color:#fff;text-decoration:none;font-weight:700;letter-spacing:-.01em;white-space:nowrap}
+.brand .logo{width:28px;height:28px;border-radius:8px;background:linear-gradient(135deg,#6366f1,#22c55e);display:grid;place-items:center;font-size:14px;color:#fff}
+.brand small{font-weight:500;color:#94a3b8;font-size:.9rem}
+.tabs{display:flex;align-items:center;gap:4px;flex-wrap:wrap}
+.tabs>a,.menu>button{color:#cbd5e1;text-decoration:none;font-size:.9rem;font-weight:500;padding:6px 12px;border-radius:8px;cursor:pointer;list-style:none;white-space:nowrap}
+.menu>button{background:none;border:0;font-family:inherit;line-height:inherit}
+.tabs>a:hover,.menu>button:hover,.menu:focus-within>button{background:#1e293b;color:#fff}
+.tabs>a[aria-current]{background:#4338ca;color:#fff}
+.menu{position:relative}
+.menu>button::after{content:" ▾";font-size:.8em}
+.menu-list{position:absolute;top:calc(100% + 6px);left:0;background:#fff;border:1px solid var(--border);border-radius:10px;box-shadow:var(--shadow);padding:6px;min-width:240px;display:none}.menu:hover .menu-list,.menu:focus-within .menu-list{display:grid}.menu::after{content:"";position:absolute;left:0;right:0;top:100%;height:8px}
+.menu-list a{color:var(--text);text-decoration:none;padding:8px 10px;border-radius:6px;font-size:.9rem}
+.menu-list a:hover{background:#eef2ff;color:var(--brand)}
+
+.hero{background:linear-gradient(135deg,#1e1b4b 0%,#312e81 55%,#1e3a8a 100%);color:#fff;padding:40px 0 32px}
+.eyebrow{font-size:.78rem;font-weight:600;letter-spacing:.12em;text-transform:uppercase;color:#a5b4fc;margin-bottom:8px}
+.hero h1{font-size:clamp(1.9rem,2.5vw + 1rem,2.75rem);font-weight:800;letter-spacing:-.025em;line-height:1.1;margin-bottom:12px}
+.hero .lead{color:#e0e7ff;font-size:1.08rem;max-width:72ch}
+.hero .lead a{color:#fff}
+.hero .lead code{background:rgba(255,255,255,.14);color:#fff}
+.jump{display:flex;flex-wrap:wrap;gap:8px;margin-top:20px}
+.jump a{color:#fff;text-decoration:none;font-size:.88rem;font-weight:500;padding:6px 14px;border-radius:999px;background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.2)}
+.jump a:hover{background:rgba(255,255,255,.22)}
+
+main{padding:32px 0 48px}
+.section{margin-top:40px}
+.section-head{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:6px}
+.section-head h2{font-size:1.6rem;font-weight:750;letter-spacing:-.02em;color:var(--ink)}
+.section-intro{color:var(--muted);max-width:80ch;margin-bottom:20px}
+
+.legend-bar{display:flex;flex-wrap:wrap;gap:10px 20px;align-items:center;background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:14px 18px;box-shadow:var(--shadow)}
+.legend-bar b{font-size:.78rem;letter-spacing:.1em;text-transform:uppercase;color:var(--subtle);margin-right:4px}
+.lg{display:inline-flex;align-items:center;gap:8px;font-size:.9rem;color:var(--text)}
+.sw{width:22px;height:16px;border-radius:5px;border:1.5px solid;display:inline-block}
+.sw.dash{border-style:dashed}
+.ln{width:26px;border-top:2px solid var(--subtle);display:inline-block}
+.ln.dash{border-top-style:dashed}
+.dot{width:20px;height:20px;border-radius:50%;background:var(--ink);color:#fff;font-size:.72rem;font-weight:700;display:inline-grid;place-items:center}
+.strike{text-decoration:line-through;color:var(--alert);font-family:var(--code);font-size:.85rem}
+.faded{opacity:.5;font-family:var(--code);font-size:.85rem}
+
+.pill{display:inline-flex;align-items:center;gap:6px;font-size:.75rem;font-weight:600;letter-spacing:.04em;padding:3px 10px;border-radius:999px;background:var(--k-bg);color:var(--k);border:1px solid var(--k-bd);white-space:nowrap}
+.pill.kind-dash{border-style:dashed}
+
+.sources{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:16px}
+.src{background:var(--surface);border:1px solid var(--border);border-top:4px solid var(--k);border-radius:var(--radius);padding:18px;box-shadow:var(--shadow);display:flex;flex-direction:column;gap:10px}
+.src h3{font-size:1.15rem;font-weight:700;color:var(--ink);display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}
+.src p{font-size:.92rem;color:var(--muted)}
+.src .host{font-family:var(--code);font-size:.78rem;color:var(--subtle);margin-top:auto}
+.src .used{display:flex;flex-wrap:wrap;gap:6px}
+.src .used a{font-size:.78rem;text-decoration:none;color:var(--brand);background:#eef2ff;padding:2px 8px;border-radius:6px}
+
+.flow{background:var(--surface);border:1px solid var(--border);border-radius:16px;box-shadow:var(--shadow);padding:22px;margin-top:20px}
+.flow-head{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:4px}
+.flow-head h3{font-size:1.3rem;font-weight:700;color:var(--ink);letter-spacing:-.01em}
+.flow-trigger{color:var(--muted);font-size:.95rem;margin-bottom:18px}
+.flow-body{display:grid;grid-template-columns:minmax(0,1.9fr) minmax(330px,1fr);gap:28px;align-items:stretch}
+.flow-body>.diagram-container{display:flex;align-items:center;justify-content:center;padding:8px}
+.flow-body>.diagram-container svg{width:100%;height:auto}
+@media (max-width:1100px){.flow-body{grid-template-columns:1fr}}
+.diagram-container{overflow-x:auto;border-radius:12px;background:#fbfcfe;border:1px solid var(--border)}
+svg{display:block;margin:0 auto}
+.flow .node{transition:opacity .15s}
+.flow.hov .node:not(.hl){opacity:.28}
+ol.steps{list-style:none;display:flex;flex-direction:column;justify-content:center;gap:2px}
+ol.steps li{display:grid;grid-template-columns:28px 1fr;gap:12px;align-items:start;padding:6px 8px;border-radius:10px;border:1px solid transparent;transition:background .15s,border-color .15s;cursor:default}
+ol.steps li.hl{background:var(--k-bg);border-color:var(--k-bd)}
+ol.steps .n{width:28px;height:28px;border-radius:50%;background:var(--k);color:#fff;font-weight:700;display:grid;place-items:center;font-size:.88rem}
+ol.steps .who{font-weight:700;color:var(--k);margin-right:6px}
+ol.steps p{font-size:.92rem;color:var(--text);line-height:1.45}
+
+.api-card{background:var(--surface);border:1px solid var(--border);border-radius:16px;box-shadow:var(--shadow);padding:22px;margin-top:20px}
+.api-card h3{font-size:1.2rem;font-weight:700;color:var(--ink);display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:14px}
+.api-card h3 .arrow{color:var(--subtle);font-weight:500}
+.api-card h3 a{font-size:.85rem;font-weight:500;margin-left:auto;text-decoration:none}
+details{margin-top:14px}
+summary{cursor:pointer;color:var(--brand);font-weight:600;font-size:.9rem;padding:6px 0}
+.table-wrap{overflow-x:auto;margin-top:8px}
+table{width:100%;border-collapse:collapse;font-size:.88rem}
+th,td{text-align:left;vertical-align:top;padding:10px 12px;border-bottom:1px solid var(--border)}
+th{font-size:.75rem;letter-spacing:.06em;text-transform:uppercase;color:var(--subtle);font-weight:650;background:#f8fafc}
+.num{display:inline-grid;place-items:center;width:24px;height:24px;border-radius:50%;background:var(--k,var(--ink));color:#fff;font-size:.75rem;font-weight:700}
+.panel{background:var(--surface);border:1px solid var(--border);border-radius:16px;box-shadow:var(--shadow);padding:18px;margin-top:16px}
+.panel>.diagram-container{border:0}
+.panel>.table-wrap{margin:-18px;margin-top:-18px}
+.panel table th:first-child,.panel table td:first-child{padding-left:18px}
+.caption{color:var(--muted);font-size:.92rem;margin-top:12px;max-width:95ch}
+.tag{display:inline-flex;align-items:center;font-size:.74rem;font-weight:650;padding:2px 9px;border-radius:999px;white-space:nowrap;background:#f1f5f9;color:#334155;border:1px solid #cbd5e1}
+.tag.inf{background:var(--alert-bg);color:var(--alert);border:1px dashed var(--alert-bd)}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:16px}
+.stat{background:var(--surface);border:1px solid var(--border);border-left:4px solid var(--k,var(--brand));border-radius:var(--radius);padding:14px 18px;box-shadow:var(--shadow)}
+.stat b{display:block;font-size:2rem;font-weight:800;color:var(--ink);letter-spacing:-.02em;line-height:1.15}
+.stat span{color:var(--muted);font-size:.92rem}
+.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(290px,1fr));gap:16px}
+.card{display:flex;flex-direction:column;gap:8px;background:var(--surface);border:1px solid var(--border);border-top:4px solid var(--k,var(--brand));border-radius:var(--radius);padding:18px;box-shadow:var(--shadow);text-decoration:none;color:inherit;transition:transform .15s,box-shadow .15s}
+a.card:hover{transform:translateY(-2px);box-shadow:0 8px 24px rgba(15,23,42,.1)}
+.card h3{font-size:1.1rem;font-weight:700;color:var(--ink)}
+.card p{color:var(--muted);font-size:.93rem}
+.card .chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:auto;padding-top:4px}
+.card .chips code{font-size:.74rem}
+.card .go{margin-top:auto;font-weight:600;color:var(--brand);font-size:.9rem}
+.cards-5{grid-template-columns:repeat(auto-fill,minmax(230px,1fr))}
+.nowrap{white-space:nowrap}
+.vm{display:inline-block;width:11px;height:11px;border-radius:50%;flex:none;position:relative;vertical-align:middle}
+.vm.user{background:var(--vis-user)}
+.vm.masked{background:#fff;box-shadow:inset 0 0 0 2px var(--vis-user)}
+.vm.reviewer{background:var(--vis-reviewer)}
+.vm.never{background:#fff;box-shadow:inset 0 0 0 2px var(--vis-never)}
+.vm.never::after{content:"";position:absolute;left:-1px;right:-1px;top:50%;border-top:2px solid var(--vis-never);transform:rotate(-45deg)}
+.vis-chips{display:flex;flex-wrap:wrap;gap:6px}
+.vis-chip{display:inline-flex;align-items:center;gap:6px;font-size:.8rem;white-space:nowrap;cursor:help;border-bottom:1px dotted var(--border)}
+details.ev{margin-top:12px}
+details.ev ul{margin-top:6px}
+ul.notes{display:grid;gap:8px;padding-left:1.2rem;color:var(--text);max-width:95ch}
+.note{margin-top:32px;padding:16px 18px;border-radius:var(--radius);background:#eef2ff;color:#3730a3;font-size:.95rem}
+footer{border-top:1px solid var(--border);padding:20px 0 32px;color:var(--subtle);font-size:.82rem}
+@media (max-width:640px){.wrap{padding:0 16px}.hero{padding:28px 0 24px}.flow,.api-card{padding:14px}.tabs>a,.menu>button{padding:6px 8px}}
+@media print{.topbar{position:static}.diagram-container{overflow:visible}}
+</style>
+</head>
+<body>
+<header class="topbar"><div class="wrap">
+<a class="brand" href="../index.html"><span class="logo" aria-hidden="true">◆</span>Orion Jurídico <small>Mapa de Dados</small></a>
+<nav class="tabs" aria-label="Seções"><a href="../index.html">Início</a><a href="../conceitual.html">Visão conceitual</a><a href="../origem-dos-dados.html">Origem dos dados</a><div class="menu"><button type="button" aria-haspopup="true">Domínios</button><div class="menu-list"><a href="../dominios/escritorios.html">Escritórios e Acesso</a><a href="../dominios/identidade.html">Identidade e Sessões</a><a href="../dominios/oab.html">Verificação da OAB</a><a href="../dominios/coleta.html">Coleta Processual</a><a href="../dominios/prazos.html">Prazos Processuais</a><a href="../dominios/representacao.html">Representação</a><a href="../dominios/plataforma.html">Plataforma (transversal)</a></div></div><a href="../erd/">Liam ERD ↗</a></nav>
+</div></header>
+<section class="hero"><div class="wrap">
+<p class="eyebrow">Domínio · 2 tabelas · 8 FKs explícitas · 2 relações inferidas</p>
+<h1>Representação</h1>
+<p class="lead">Advogados Monitorados pelo escritório (identificados só por HMAC da OAB) e os Vínculos de Representação, que são declarações humanas do polo representado em cada processo.</p>
+<nav class="jump" aria-label="Nesta página"><a href="#diagrama">Diagrama</a><a href="#ciclo">Ciclo de vida</a><a href="#entidades">Entidades</a><a href="#relacionamentos">Relacionamentos</a><a href="../erd/">Liam ERD ↗</a></nav>
+</div></section>
+<main><div class="wrap">
+<section class="section" id="diagrama" style="margin-top:0"><div class="section-head"><h2>Diagrama do domínio</h2></div>
+<div class="legend-bar"><b>Como ler</b><span class="lg"><span class="sw" style="background:var(--store-bg);border-color:var(--store)"></span>Tabela do domínio</span><span class="lg"><span class="sw" style="background:var(--store-bg);border-color:var(--store);border-width:2.5px"></span>Tabela central</span><span class="lg"><span class="sw dash" style="background:var(--discard-bg);border-color:var(--discard)"></span>Outro domínio</span><span class="lg"><span class="ln"></span>FK explícita</span><span class="lg"><span class="ln dash" style="border-top-color:var(--alert)"></span>Inferido no código</span><span class="lg"><code>#</code> PK</span><span class="lg"><code>→</code> FK</span><span class="lg"><code>~</code> referência sem FK</span><span class="lg"><code>1</code> <code>N</code> cardinalidade</span></div>
+<div class="legend-bar" style="margin-top:10px"><b>Quem vê</b><span class="lg"><span class="vm user"></span>O usuário do escritório vê</span><span class="lg"><span class="vm masked"></span>Vê só uma máscara</span><span class="lg"><span class="vm reviewer"></span>Só o revisor da plataforma</span><span class="lg"><span class="vm never"></span>Nunca sai da API</span><span class="lg" style="color:var(--subtle)">sem marca = não rastreado</span></div>
+<div class="panel"><div class="diagram-container"><svg viewBox="0 0 1000 496" xmlns="http://www.w3.org/2000/svg" role="img" aria-labelledby="representacao-title representacao-desc" style="width:100%;min-width:1000px;max-width:1280px">
+<title id="representacao-title">Domínio Representação</title>
+<desc id="representacao-desc">Entidades do domínio Representação, seus atributos relevantes e relacionamentos com cardinalidade.</desc>
+<rect width="100%" height="100%" fill="#fbfcfe"/>
+<rect x="20" y="18" width="960" height="86" rx="10" fill="#f1f5f9"/>
+<text x="964" y="34" fill="#64748b" font-size="9" font-weight="700" font-family="Inter, 'Segoe UI', system-ui, sans-serif" letter-spacing="0.08em" text-anchor="end">OUTROS DOMÍNIOS · REFERÊNCIA</text>
+<path d="M 280,250 L 380,250" fill="none" stroke="#64748b" stroke-width="1.5"/>
+<path d="M 460,414 L 460,448 Q 460,456 468,456 L 572,456 Q 580,456 580,448 L 580,414" fill="none" stroke="#64748b" stroke-width="1.5"/>
+<path d="M 510,160 L 510,92" fill="none" stroke="#c2410c" stroke-width="1.5" stroke-dasharray="5,4"/>
+<path d="M 640,250 L 832,250 Q 840,250 840,242 L 840,92" fill="none" stroke="#c2410c" stroke-width="1.5" stroke-dasharray="5,4"/>
+<path d="M 160,160 L 160,92" fill="none" stroke="#64748b" stroke-width="1.5"/>
+<rect x="286" y="243" width="12.4" height="13" rx="3" fill="#fbfcfe"/>
+<text x="292.2" y="253.5" fill="#475569" font-size="10" font-weight="700" font-family="ui-monospace, 'Cascadia Mono', Consolas, monospace" text-anchor="middle">1</text>
+<rect x="361.6" y="243" width="12.4" height="13" rx="3" fill="#fbfcfe"/>
+<text x="367.8" y="253.5" fill="#475569" font-size="10" font-weight="700" font-family="ui-monospace, 'Cascadia Mono', Consolas, monospace" text-anchor="middle">N</text>
+<rect x="293" y="228" width="74" height="14" rx="3" fill="#fbfcfe"/>
+<text x="330" y="238" fill="#64748b" font-size="8.5" font-weight="700" font-family="Inter, 'Segoe UI', system-ui, sans-serif" letter-spacing="0.08em" text-anchor="middle">REPRESENTA</text>
+<rect x="453.8" y="421" width="12.4" height="13" rx="3" fill="#fbfcfe"/>
+<text x="460" y="431.5" fill="#475569" font-size="10" font-weight="700" font-family="ui-monospace, 'Cascadia Mono', Consolas, monospace" text-anchor="middle">N</text>
+<rect x="564.2" y="421" width="31.6" height="13" rx="3" fill="#fbfcfe"/>
+<text x="580" y="431.5" fill="#475569" font-size="10" font-weight="700" font-family="ui-monospace, 'Cascadia Mono', Consolas, monospace" text-anchor="middle">0..1</text>
+<rect x="486" y="434" width="68" height="14" rx="3" fill="#fbfcfe"/>
+<text x="520" y="444" fill="#64748b" font-size="8.5" font-weight="700" font-family="Inter, 'Segoe UI', system-ui, sans-serif" letter-spacing="0.08em" text-anchor="middle">SUBSTITUI</text>
+<rect x="503.8" y="139" width="12.4" height="13" rx="3" fill="#fbfcfe"/>
+<text x="510" y="149.5" fill="#475569" font-size="10" font-weight="700" font-family="ui-monospace, 'Cascadia Mono', Consolas, monospace" text-anchor="middle">N</text>
+<rect x="494.2" y="99" width="31.6" height="13" rx="3" fill="#fbfcfe"/>
+<text x="510" y="109.5" fill="#475569" font-size="10" font-weight="700" font-family="ui-monospace, 'Cascadia Mono', Consolas, monospace" text-anchor="middle">0..1</text>
+<rect x="518" y="119" width="80" height="14" rx="3" fill="#fbfcfe"/>
+<text x="524" y="129" fill="#c2410c" font-size="8.5" font-weight="700" font-family="Inter, 'Segoe UI', system-ui, sans-serif" letter-spacing="0.08em">Nº PROCESSO</text>
+<rect x="646" y="243" width="12.4" height="13" rx="3" fill="#fbfcfe"/>
+<text x="652.2" y="253.5" fill="#475569" font-size="10" font-weight="700" font-family="ui-monospace, 'Cascadia Mono', Consolas, monospace" text-anchor="middle">N</text>
+<rect x="833.8" y="99" width="12.4" height="13" rx="3" fill="#fbfcfe"/>
+<text x="840" y="109.5" fill="#475569" font-size="10" font-weight="700" font-family="ui-monospace, 'Cascadia Mono', Consolas, monospace" text-anchor="middle">N</text>
+<rect x="721.5" y="228" width="37" height="14" rx="3" fill="#fbfcfe"/>
+<text x="740" y="238" fill="#c2410c" font-size="8.5" font-weight="700" font-family="Inter, 'Segoe UI', system-ui, sans-serif" letter-spacing="0.08em" text-anchor="middle">POLO</text>
+<rect x="153.8" y="139" width="12.4" height="13" rx="3" fill="#fbfcfe"/>
+<text x="160" y="149.5" fill="#475569" font-size="10" font-weight="700" font-family="ui-monospace, 'Cascadia Mono', Consolas, monospace" text-anchor="middle">N</text>
+<rect x="153.8" y="99" width="12.4" height="13" rx="3" fill="#fbfcfe"/>
+<text x="160" y="109.5" fill="#475569" font-size="10" font-weight="700" font-family="ui-monospace, 'Cascadia Mono', Consolas, monospace" text-anchor="middle">1</text>
+<rect x="168" y="119" width="74" height="14" rx="3" fill="#fbfcfe"/>
+<text x="174" y="129" fill="#64748b" font-size="8.5" font-weight="700" font-family="Inter, 'Segoe UI', system-ui, sans-serif" letter-spacing="0.08em">CADASTRADO</text>
+<rect x="40" y="44" width="240" height="48" rx="10" fill="#f8fafc" stroke="#94a3b8" stroke-width="1.5" stroke-dasharray="5,4"/>
+<text x="56" y="62" fill="#64748b" font-size="9" font-family="ui-monospace, 'Cascadia Mono', Consolas, monospace">users · outro domínio</text>
+<text x="56" y="80" fill="#0f172a" font-size="13" font-weight="650" font-family="Inter, 'Segoe UI', system-ui, sans-serif">Usuário do escritório</text>
+<rect x="380" y="44" width="260" height="48" rx="10" fill="#f8fafc" stroke="#94a3b8" stroke-width="1.5" stroke-dasharray="5,4"/>
+<text x="396" y="62" fill="#64748b" font-size="9" font-family="ui-monospace, 'Cascadia Mono', Consolas, monospace">tracked_processes · outro domínio</text>
+<text x="396" y="80" fill="#0f172a" font-size="13" font-weight="650" font-family="Inter, 'Segoe UI', system-ui, sans-serif">Processo Acompanhado</text>
+<rect x="720" y="44" width="240" height="48" rx="10" fill="#f8fafc" stroke="#94a3b8" stroke-width="1.5" stroke-dasharray="5,4"/>
+<text x="736" y="62" fill="#64748b" font-size="9" font-family="ui-monospace, 'Cascadia Mono', Consolas, monospace">process_deadlines · outro domínio</text>
+<text x="736" y="80" fill="#0f172a" font-size="13" font-weight="650" font-family="Inter, 'Segoe UI', system-ui, sans-serif">Prazo processual</text>
+<rect x="40" y="160" width="240" height="236" rx="10" fill="#ffffff" stroke="#047857" stroke-width="2"/>
+<path d="M 40.75,204 V 170 Q 40.75,160.75 50,160.75 H 270 Q 279.25,160.75 279.25,170 V 204 Z" fill="#ecfdf5"/>
+<line x1="40" y1="204" x2="280" y2="204" stroke="#6ee7b7" stroke-width="1"/>
+<text x="56" y="177" fill="#047857" font-size="9" font-weight="700" font-family="ui-monospace, 'Cascadia Mono', Consolas, monospace">monitored_advocates · central</text>
+<text x="56" y="195" fill="#0f172a" font-size="13" font-weight="650" font-family="Inter, 'Segoe UI', system-ui, sans-serif">Advogado Monitorado</text>
+<circle cx="49" cy="216.5" r="3.5" fill="#0e7490"/>
+<text x="56" y="220" fill="#1e293b" font-size="10" font-weight="600" font-family="ui-monospace, 'Cascadia Mono', Consolas, monospace"># id</text>
+<text x="264" y="220" fill="#64748b" font-size="10" font-family="ui-monospace, 'Cascadia Mono', Consolas, monospace" text-anchor="end">uuid</text>
+<circle cx="49" cy="234.5" r="3.5" fill="#0e7490"/>
+<text x="56" y="238" fill="#1e293b" font-size="10" font-weight="400" font-family="ui-monospace, 'Cascadia Mono', Consolas, monospace">uf</text>
+<text x="264" y="238" fill="#64748b" font-size="10" font-family="ui-monospace, 'Cascadia Mono', Consolas, monospace" text-anchor="end">char(2)</text>
+<circle cx="49" cy="252.5" r="2.75" fill="#ffffff" stroke="#94a3b8" stroke-width="1.5"/><line x1="45.5" y1="256" x2="52.5" y2="249" stroke="#94a3b8" stroke-width="1.5"/>
+<text x="56" y="256" fill="#1e293b" font-size="10" font-weight="400" font-family="ui-monospace, 'Cascadia Mono', Consolas, monospace">identity_hmac</text>
+<text x="264" y="256" fill="#64748b" font-size="10" font-family="ui-monospace, 'Cascadia Mono', Consolas, monospace" text-anchor="end">text</text>
+<circle cx="49" cy="270.5" r="2.75" fill="#ffffff" stroke="#94a3b8" stroke-width="1.5"/><line x1="45.5" y1="274" x2="52.5" y2="267" stroke="#94a3b8" stroke-width="1.5"/>
+<text x="56" y="274" fill="#1e293b" font-size="10" font-weight="400" font-family="ui-monospace, 'Cascadia Mono', Consolas, monospace">key_id</text>
+<text x="264" y="274" fill="#64748b" font-size="10" font-family="ui-monospace, 'Cascadia Mono', Consolas, monospace" text-anchor="end">text</text>
+<circle cx="49" cy="288.5" r="2.75" fill="#ffffff" stroke="#0e7490" stroke-width="1.5"/>
+<text x="56" y="292" fill="#1e293b" font-size="10" font-weight="400" font-family="ui-monospace, 'Cascadia Mono', Consolas, monospace">oab_hint</text>
+<text x="264" y="292" fill="#64748b" font-size="10" font-family="ui-monospace, 'Cascadia Mono', Consolas, monospace" text-anchor="end">text</text>
+<circle cx="49" cy="306.5" r="3.5" fill="#0e7490"/>
+<text x="56" y="310" fill="#1e293b" font-size="10" font-weight="400" font-family="ui-monospace, 'Cascadia Mono', Consolas, monospace">status</text>
+<text x="264" y="310" fill="#64748b" font-size="10" font-family="ui-monospace, 'Cascadia Mono', Consolas, monospace" text-anchor="end">text</text>
+
+<text x="56" y="328" fill="#1e293b" font-size="10" font-weight="400" font-family="ui-monospace, 'Cascadia Mono', Consolas, monospace">origin</text>
+<text x="264" y="328" fill="#64748b" font-size="10" font-family="ui-monospace, 'Cascadia Mono', Consolas, monospace" text-anchor="end">text</text>
+<circle cx="49" cy="342.5" r="2.75" fill="#ffffff" stroke="#94a3b8" stroke-width="1.5"/><line x1="45.5" y1="346" x2="52.5" y2="339" stroke="#94a3b8" stroke-width="1.5"/>
+<text x="56" y="346" fill="#1e293b" font-size="10" font-weight="600" font-family="ui-monospace, 'Cascadia Mono', Consolas, monospace">→ created_by</text>
+<text x="264" y="346" fill="#64748b" font-size="10" font-family="ui-monospace, 'Cascadia Mono', Consolas, monospace" text-anchor="end">uuid</text>
+<circle cx="49" cy="360.5" r="2.75" fill="#ffffff" stroke="#94a3b8" stroke-width="1.5"/><line x1="45.5" y1="364" x2="52.5" y2="357" stroke="#94a3b8" stroke-width="1.5"/>
+<text x="56" y="364" fill="#1e293b" font-size="10" font-weight="600" font-family="ui-monospace, 'Cascadia Mono', Consolas, monospace">→ deactivated_by</text>
+<text x="264" y="364" fill="#64748b" font-size="10" font-family="ui-monospace, 'Cascadia Mono', Consolas, monospace" text-anchor="end">uuid</text>
+<circle cx="49" cy="378.5" r="2.75" fill="#ffffff" stroke="#94a3b8" stroke-width="1.5"/><line x1="45.5" y1="382" x2="52.5" y2="375" stroke="#94a3b8" stroke-width="1.5"/>
+<text x="56" y="382" fill="#1e293b" font-size="10" font-weight="400" font-family="ui-monospace, 'Cascadia Mono', Consolas, monospace">deactivated_at</text>
+<text x="264" y="382" fill="#64748b" font-size="10" font-family="ui-monospace, 'Cascadia Mono', Consolas, monospace" text-anchor="end">timestamptz</text>
+<rect x="380" y="160" width="260" height="254" rx="10" fill="#ffffff" stroke="#6ee7b7" stroke-width="1.5"/>
+<path d="M 380.75,204 V 170 Q 380.75,160.75 390,160.75 H 630 Q 639.25,160.75 639.25,170 V 204 Z" fill="#ecfdf5"/>
+<line x1="380" y1="204" x2="640" y2="204" stroke="#6ee7b7" stroke-width="1"/>
+<text x="396" y="177" fill="#047857" font-size="9" font-weight="700" font-family="ui-monospace, 'Cascadia Mono', Consolas, monospace">process_representations</text>
+<text x="396" y="195" fill="#0f172a" font-size="13" font-weight="650" font-family="Inter, 'Segoe UI', system-ui, sans-serif">Vínculo de Representação</text>
+<circle cx="389" cy="216.5" r="3.5" fill="#0e7490"/>
+<text x="396" y="220" fill="#1e293b" font-size="10" font-weight="600" font-family="ui-monospace, 'Cascadia Mono', Consolas, monospace"># id</text>
+<text x="624" y="220" fill="#64748b" font-size="10" font-family="ui-monospace, 'Cascadia Mono', Consolas, monospace" text-anchor="end">uuid</text>
+<circle cx="389" cy="234.5" r="2.75" fill="#ffffff" stroke="#0e7490" stroke-width="1.5"/>
+<text x="396" y="238" fill="#1e293b" font-size="10" font-weight="400" font-family="ui-monospace, 'Cascadia Mono', Consolas, monospace">~ process_number</text>
+<text x="624" y="238" fill="#64748b" font-size="10" font-family="ui-monospace, 'Cascadia Mono', Consolas, monospace" text-anchor="end">text</text>
+<circle cx="389" cy="252.5" r="3.5" fill="#0e7490"/>
+<text x="396" y="256" fill="#1e293b" font-size="10" font-weight="600" font-family="ui-monospace, 'Cascadia Mono', Consolas, monospace">→ advocate_id</text>
+<text x="624" y="256" fill="#64748b" font-size="10" font-family="ui-monospace, 'Cascadia Mono', Consolas, monospace" text-anchor="end">uuid</text>
+<circle cx="389" cy="270.5" r="3.5" fill="#0e7490"/>
+<text x="396" y="274" fill="#1e293b" font-size="10" font-weight="400" font-family="ui-monospace, 'Cascadia Mono', Consolas, monospace">pole</text>
+<text x="624" y="274" fill="#64748b" font-size="10" font-family="ui-monospace, 'Cascadia Mono', Consolas, monospace" text-anchor="end">text</text>
+
+<text x="396" y="292" fill="#1e293b" font-size="10" font-weight="400" font-family="ui-monospace, 'Cascadia Mono', Consolas, monospace">origin</text>
+<text x="624" y="292" fill="#64748b" font-size="10" font-family="ui-monospace, 'Cascadia Mono', Consolas, monospace" text-anchor="end">text</text>
+
+<text x="396" y="310" fill="#1e293b" font-size="10" font-weight="400" font-family="ui-monospace, 'Cascadia Mono', Consolas, monospace">proves_habilitation</text>
+<text x="624" y="310" fill="#64748b" font-size="10" font-family="ui-monospace, 'Cascadia Mono', Consolas, monospace" text-anchor="end">boolean</text>
+<circle cx="389" cy="324.5" r="3.5" fill="#0e7490"/>
+<text x="396" y="328" fill="#1e293b" font-size="10" font-weight="400" font-family="ui-monospace, 'Cascadia Mono', Consolas, monospace">status</text>
+<text x="624" y="328" fill="#64748b" font-size="10" font-family="ui-monospace, 'Cascadia Mono', Consolas, monospace" text-anchor="end">text</text>
+<circle cx="389" cy="342.5" r="2.75" fill="#ffffff" stroke="#94a3b8" stroke-width="1.5"/><line x1="385.5" y1="346" x2="392.5" y2="339" stroke="#94a3b8" stroke-width="1.5"/>
+<text x="396" y="346" fill="#1e293b" font-size="10" font-weight="600" font-family="ui-monospace, 'Cascadia Mono', Consolas, monospace">→ supersedes_id</text>
+<text x="624" y="346" fill="#64748b" font-size="10" font-family="ui-monospace, 'Cascadia Mono', Consolas, monospace" text-anchor="end">uuid</text>
+<circle cx="389" cy="360.5" r="2.75" fill="#ffffff" stroke="#94a3b8" stroke-width="1.5"/><line x1="385.5" y1="364" x2="392.5" y2="357" stroke="#94a3b8" stroke-width="1.5"/>
+<text x="396" y="364" fill="#1e293b" font-size="10" font-weight="600" font-family="ui-monospace, 'Cascadia Mono', Consolas, monospace">→ declared_by</text>
+<text x="624" y="364" fill="#64748b" font-size="10" font-family="ui-monospace, 'Cascadia Mono', Consolas, monospace" text-anchor="end">uuid</text>
+<circle cx="389" cy="378.5" r="2.75" fill="#ffffff" stroke="#94a3b8" stroke-width="1.5"/><line x1="385.5" y1="382" x2="392.5" y2="375" stroke="#94a3b8" stroke-width="1.5"/>
+<text x="396" y="382" fill="#1e293b" font-size="10" font-weight="600" font-family="ui-monospace, 'Cascadia Mono', Consolas, monospace">→ ended_by</text>
+<text x="624" y="382" fill="#64748b" font-size="10" font-family="ui-monospace, 'Cascadia Mono', Consolas, monospace" text-anchor="end">uuid</text>
+<circle cx="389" cy="396.5" r="2.75" fill="#ffffff" stroke="#94a3b8" stroke-width="1.5"/><line x1="385.5" y1="400" x2="392.5" y2="393" stroke="#94a3b8" stroke-width="1.5"/>
+<text x="396" y="400" fill="#1e293b" font-size="10" font-weight="400" font-family="ui-monospace, 'Cascadia Mono', Consolas, monospace">end_reason</text>
+<text x="624" y="400" fill="#64748b" font-size="10" font-family="ui-monospace, 'Cascadia Mono', Consolas, monospace" text-anchor="end">text</text>
+</svg></div>
+<p class="caption">O diagrama mostra os atributos relevantes; a lista completa de colunas e tipos está no Liam ERD. Na faixa cinza do topo ficam sempre as tabelas de outros domínios (<code>users</code>, <code>tracked_processes</code>, <code>process_deadlines</code>), só como referência. Para não cruzar linhas, algumas FKs aparecem só na tabela de relacionamentos, que é a lista completa.</p></div></section>
+<section class="section" id="ciclo"><div class="section-head"><h2>Ciclo de vida do Vínculo de Representação</h2><code>process_representations.status</code></div><p class="section-intro">Um vínculo é uma declaração humana: não se altera, só se substitui ou encerra. O gatilho process_representations_guard garante isso. Passe o mouse num passo para destacá-lo no diagrama.</p>
+<div class="legend-bar"><b>Como ler</b><span class="lg"><span class="sw" style="background:var(--step-bg);border-color:var(--step)"></span>Quem age</span><span class="lg"><span class="sw" style="background:var(--store-bg);border-color:var(--store)"></span>Estado</span><span class="lg"><span class="sw" style="background:var(--alert-bg);border-color:var(--alert)"></span>Espera ou revisão</span><span class="lg"><span class="sw" style="background:var(--final-bg);border-color:var(--final)"></span>Estado final</span><span class="lg"><span class="sw dash" style="background:var(--discard-bg);border-color:var(--discard)"></span>Nunca usado / outro domínio</span><span class="lg"><span class="ln"></span>Regra no banco</span><span class="lg"><span class="ln dash" style="border-top-color:var(--alert)"></span>Só o código decide</span><span class="lg"><span class="dot">1</span>Passo (mesmo número da lista)</span></div>
+<article class="flow" id="fluxo-ciclo-representacao"><div class="flow-body"><div class="diagram-container"><svg viewBox="0 0 980 384" xmlns="http://www.w3.org/2000/svg" role="img" aria-labelledby="fluxo-ciclo-representacao-title fluxo-ciclo-representacao-desc" style="max-width:980px">
+<title id="fluxo-ciclo-representacao-title">Ciclo de vida do Vínculo de Representação</title>
+<desc id="fluxo-ciclo-representacao-desc">Ciclo de vida do Vínculo de Representação: estados de process_representations.status e as transições permitidas.</desc>
+<defs><marker id="arrow-ciclo-representacao" markerWidth="10" markerHeight="8" refX="9" refY="4" orient="auto" markerUnits="userSpaceOnUse"><polygon points="0 0, 10 4, 0 8" fill="#64748b"/></marker><marker id="arrow-ciclo-representacao-code" markerWidth="10" markerHeight="8" refX="9" refY="4" orient="auto" markerUnits="userSpaceOnUse"><polygon points="0 0, 10 4, 0 8" fill="#c2410c"/></marker></defs>
+<rect width="100%" height="100%" fill="#fbfcfe"/>
+<path d="M 276,92 L 374,92" fill="none" stroke="#64748b" stroke-width="2" marker-end="url(#arrow-ciclo-representacao)"/>
+<path d="M 606,92 L 704,92" fill="none" stroke="#64748b" stroke-width="2" marker-end="url(#arrow-ciclo-representacao)"/>
+<path d="M 490,144 L 490,240" fill="none" stroke="#64748b" stroke-width="2" marker-end="url(#arrow-ciclo-representacao)"/>
+<path d="M 276,292 L 374,292" fill="none" stroke="#64748b" stroke-width="2" marker-end="url(#arrow-ciclo-representacao)"/>
+<rect x="291.5" y="66" width="67" height="18" rx="4" fill="#fbfcfe"/>
+<text x="325" y="79" fill="#64748b" font-size="11" font-weight="700" font-family="Inter, 'Segoe UI', system-ui, sans-serif" letter-spacing="0.06em" text-anchor="middle">DECLARA</text>
+<rect x="621.5" y="66" width="67" height="18" rx="4" fill="#fbfcfe"/>
+<text x="655" y="79" fill="#64748b" font-size="11" font-weight="700" font-family="Inter, 'Segoe UI', system-ui, sans-serif" letter-spacing="0.06em" text-anchor="middle">CORRIGE</text>
+<rect x="500" y="183" width="67" height="18" rx="4" fill="#fbfcfe"/>
+<text x="507" y="196" fill="#64748b" font-size="11" font-weight="700" font-family="Inter, 'Segoe UI', system-ui, sans-serif" letter-spacing="0.06em">ENCERRA</text>
+<rect x="287.5" y="266" width="75" height="18" rx="4" fill="#fbfcfe"/>
+<text x="325" y="279" fill="#64748b" font-size="11" font-weight="700" font-family="Inter, 'Segoe UI', system-ui, sans-serif" letter-spacing="0.06em" text-anchor="middle">DESATIVA</text>
+<g class="node" data-step="1">
+<rect x="44" y="40" width="232" height="104" rx="10" fill="#f5f3ff" stroke="#c4b5fd" stroke-width="1.5"/>
+<text x="62" y="70" fill="#6d28d9" font-size="11" font-weight="700" font-family="Inter, 'Segoe UI', system-ui, sans-serif" letter-spacing="0.08em">PROCESSAMENTO</text>
+<text x="62" y="98" fill="#0f172a" font-size="17" font-weight="650" font-family="Inter, 'Segoe UI', system-ui, sans-serif">Declaração humana</text>
+<text x="62" y="124" fill="#475569" font-size="13" font-family="ui-monospace, 'Cascadia Mono', Consolas, monospace">polo do advogado</text>
+<circle cx="254" cy="40" r="14" fill="#6d28d9" stroke="#ffffff" stroke-width="2"/><text x="254" y="45.04" fill="#ffffff" font-size="15" font-weight="700" font-family="Inter, 'Segoe UI', system-ui, sans-serif" text-anchor="middle">1</text>
+</g>
+<g class="node">
+<rect x="374" y="40" width="232" height="104" rx="10" fill="#ecfdf5" stroke="#047857" stroke-width="2"/>
+<text x="392" y="70" fill="#047857" font-size="11" font-weight="700" font-family="Inter, 'Segoe UI', system-ui, sans-serif" letter-spacing="0.08em">ESTADO</text>
+<text x="392" y="98" fill="#0f172a" font-size="17" font-weight="650" font-family="Inter, 'Segoe UI', system-ui, sans-serif">Vínculo ativo</text>
+<text x="392" y="124" fill="#475569" font-size="13" font-family="ui-monospace, 'Cascadia Mono', Consolas, monospace">ACTIVE</text>
+</g>
+<g class="node" data-step="2">
+<rect x="704" y="40" width="232" height="104" rx="10" fill="#f1f5f9" stroke="#94a3b8" stroke-width="1.5"/>
+<text x="722" y="70" fill="#334155" font-size="11" font-weight="700" font-family="Inter, 'Segoe UI', system-ui, sans-serif" letter-spacing="0.08em">ESTADO FINAL</text>
+<text x="722" y="98" fill="#0f172a" font-size="17" font-weight="650" font-family="Inter, 'Segoe UI', system-ui, sans-serif">Substituído</text>
+<text x="722" y="124" fill="#475569" font-size="13" font-family="ui-monospace, 'Cascadia Mono', Consolas, monospace">SUPERSEDED</text>
+<circle cx="914" cy="40" r="14" fill="#334155" stroke="#ffffff" stroke-width="2"/><text x="914" y="45.04" fill="#ffffff" font-size="15" font-weight="700" font-family="Inter, 'Segoe UI', system-ui, sans-serif" text-anchor="middle">2</text>
+</g>
+<g class="node">
+<rect x="44" y="240" width="232" height="104" rx="10" fill="#f5f3ff" stroke="#c4b5fd" stroke-width="1.5"/>
+<text x="62" y="270" fill="#6d28d9" font-size="11" font-weight="700" font-family="Inter, 'Segoe UI', system-ui, sans-serif" letter-spacing="0.08em">PROCESSAMENTO</text>
+<text x="62" y="298" fill="#0f172a" font-size="17" font-weight="650" font-family="Inter, 'Segoe UI', system-ui, sans-serif">Advogado desativado</text>
+<text x="62" y="324" fill="#475569" font-size="13" font-family="ui-monospace, 'Cascadia Mono', Consolas, monospace">monitored_advocates</text>
+</g>
+<g class="node" data-step="3">
+<rect x="374" y="240" width="232" height="104" rx="10" fill="#f1f5f9" stroke="#94a3b8" stroke-width="1.5"/>
+<text x="392" y="270" fill="#334155" font-size="11" font-weight="700" font-family="Inter, 'Segoe UI', system-ui, sans-serif" letter-spacing="0.08em">ESTADO FINAL</text>
+<text x="392" y="298" fill="#0f172a" font-size="17" font-weight="650" font-family="Inter, 'Segoe UI', system-ui, sans-serif">Encerrado</text>
+<text x="392" y="324" fill="#475569" font-size="13" font-family="ui-monospace, 'Cascadia Mono', Consolas, monospace">WITHDRAWN</text>
+<circle cx="584" cy="240" r="14" fill="#334155" stroke="#ffffff" stroke-width="2"/><text x="584" y="245.04" fill="#ffffff" font-size="15" font-weight="700" font-family="Inter, 'Segoe UI', system-ui, sans-serif" text-anchor="middle">3</text>
+</g>
+</svg></div><ol class="steps"><li data-step="1" style="--k:var(--step);--k-bg:var(--step-bg);--k-bd:var(--step-bd)"><span class="n">1</span><p><b class="who">Declaração humana</b>Alguém do escritório declara o polo que um Advogado Monitorado representa no processo. O vínculo nasce ativo (ACTIVE).</p></li>
+<li data-step="2" style="--k:var(--final);--k-bg:var(--final-bg);--k-bd:var(--final-bd)"><span class="n">2</span><p><b class="who">Substituído</b>Para corrigir, cria-se um vínculo novo e o antigo vira SUPERSEDED: o banco não deixa alterar uma declaração.</p></li>
+<li data-step="3" style="--k:var(--final);--k-bg:var(--final-bg);--k-bd:var(--final-bd)"><span class="n">3</span><p><b class="who">Encerrado</b>Encerrar o vínculo, ou desativar o advogado, deixa-o WITHDRAWN.</p></li>
+<li data-step="4" style="--k:var(--step);--k-bg:var(--step-bg);--k-bd:var(--step-bd)"><span class="n">4</span><p>SUPERSEDED e WITHDRAWN são finais: o banco recusa qualquer mudança depois.</p></li></ol></div>
+<details class="ev"><summary>Evidências no código</summary><ul class="notes"><li><code>apps/api/src/database/migrations/prazos-links-migration.ts</code> — <code>vínculo encerrado é final</code></li><li><code>apps/api/src/database/migrations/prazos-links-migration.ts</code> — <code>declaração de vínculo é imutável; corrija criando uma nova</code></li><li><code>apps/api/src/modules/deadlines/links.service.ts</code> — <code>status='SUPERSEDED'</code></li><li><code>apps/api/src/modules/deadlines/links.service.ts</code> — <code>end_reason='ADVOGADO_DESATIVADO'</code></li></ul></details></article></section>
+<section class="section" id="entidades"><div class="section-head"><h2>Entidades</h2></div><p class="section-intro">Cada tabela do domínio com o nome de negócio, a coluna que recebe dado de uma API externa (quando existir) e quem vê as colunas do diagrama. Passe o mouse sobre um contador para ver as colunas.</p>
+<div class="panel"><div class="table-wrap"><table><thead><tr><th>Tabela</th><th>Nome de negócio</th><th>Significado</th><th>Origem externa</th><th>Quem vê</th><th>Colunas</th></tr></thead><tbody><tr><td><code>monitored_advocates</code></td><td><b>Advogado Monitorado</b></td><td>UF + OAB acompanhada pelo escritório, guardada só como HMAC por escritório (sem a OAB em claro).</td><td><span style="color:var(--subtle)">—</span></td><td><div class="vis-chips"><span class="vis-chip" title="id, uf, status"><span class="vm user"></span>3 vê</span><span class="vis-chip" title="oab_hint"><span class="vm masked"></span>1 máscara</span><span class="vis-chip" title="identity_hmac, key_id, created_by, deactivated_by, deactivated_at"><span class="vm never"></span>5 nunca sai</span></div></td><td class="nowrap"><a href="../erd/?active=monitored_advocates">ver colunas</a></td></tr>
+<tr><td><code>process_representations</code></td><td><b>Vínculo de Representação</b></td><td>Declaração humana do polo representado por um Advogado Monitorado num processo. Não comprova habilitação.</td><td><span style="color:var(--subtle)">—</span></td><td><div class="vis-chips"><span class="vis-chip" title="id, advocate_id, pole, status"><span class="vm user"></span>4 vê</span><span class="vis-chip" title="process_number"><span class="vm masked"></span>1 máscara</span><span class="vis-chip" title="supersedes_id, declared_by, ended_by, end_reason"><span class="vm never"></span>4 nunca sai</span></div></td><td class="nowrap"><a href="../erd/?active=process_representations">ver colunas</a></td></tr></tbody></table></div></div></section>
+<section class="section" id="relacionamentos"><div class="section-head"><h2>Relacionamentos</h2></div><p class="section-intro">Cardinalidade lida como <b>origem : destino</b>. <span class="tag">FK explícita</span> existe no banco. <span class="tag inf">Inferido</span> existe só no código, sem FK, e o arquivo indicado é a evidência.</p>
+<div class="panel"><div class="table-wrap"><table><thead><tr><th>Tipo</th><th>Origem → destino</th><th>Card.</th><th>Significado</th><th>Evidência</th></tr></thead><tbody><tr><td><span class="tag">FK explícita</span></td><td><code>monitored_advocates(tenant_id)</code> → <code>tenants</code></td><td><code>N : 1</code></td><td>Escritório que monitora; um ativo por UF + HMAC da OAB (índice único parcial).</td><td>schema.sql</td></tr>
+<tr><td><span class="tag">FK explícita</span></td><td><code>monitored_advocates(created_by, tenant_id)</code> → <code>users</code></td><td><code>N : 1</code></td><td>Quem cadastrou o advogado monitorado.</td><td>schema.sql</td></tr>
+<tr><td><span class="tag">FK explícita</span></td><td><code>monitored_advocates(deactivated_by, tenant_id)</code> → <code>users</code></td><td><code>N : 0..1</code></td><td>Quem desativou.</td><td>schema.sql</td></tr>
+<tr><td><span class="tag">FK explícita</span></td><td><code>process_representations(advocate_id, tenant_id)</code> → <code>monitored_advocates</code></td><td><code>N : 1</code></td><td>Advogado cujo polo foi declarado; um vínculo ativo por processo e advogado (índice único parcial).</td><td>schema.sql</td></tr>
+<tr><td><span class="tag">FK explícita</span></td><td><code>process_representations(supersedes_id, tenant_id)</code> → <code>process_representations</code></td><td><code>N : 0..1</code></td><td>Correção por substituição: o novo vínculo aponta para o que corrigiu.</td><td>schema.sql</td></tr>
+<tr><td><span class="tag">FK explícita</span></td><td><code>process_representations(declared_by, tenant_id)</code> → <code>users</code></td><td><code>N : 1</code></td><td>Quem declarou o vínculo.</td><td>schema.sql</td></tr>
+<tr><td><span class="tag">FK explícita</span></td><td><code>process_representations(ended_by, tenant_id)</code> → <code>users</code></td><td><code>N : 0..1</code></td><td>Quem encerrou o vínculo.</td><td>schema.sql</td></tr>
+<tr><td><span class="tag">FK explícita</span></td><td><code>process_representations(tenant_id)</code> → <code>tenants</code></td><td><code>N : 1</code></td><td>Escritório do vínculo.</td><td>schema.sql</td></tr>
+<tr><td><span class="tag inf">Inferido</span></td><td><code>process_representations(tenant_id, process_number)</code> → <code>tracked_processes(tenant_id, process_number)</code></td><td><code>N : 0..1</code></td><td>O sigilo do Processo Acompanhado de mesmo número é consultado ao exibir o vínculo.</td><td><code>apps/api/src/modules/deadlines/links.service.ts</code></td></tr>
+<tr><td><span class="tag inf">Inferido</span></td><td><code>process_representations(tenant_id, process_number)</code> → <code>process_deadlines(tenant_id, process_number)</code></td><td><code>N : N</code></td><td>Os polos ativos declarados para o processo entram na avaliação do Destinatário do Prazo.</td><td><code>apps/api/src/modules/deadlines/deadlines.service.ts</code></td></tr></tbody></table></div></div></section>
+
+</div></main>
+<footer><div class="wrap">Gerado por scripts/data-model/build-docs.mjs a partir de schema.sql (sha256 37169cada9cf). Não edite à mão.</div></footer>
+<script>
+document.querySelectorAll('.flow').forEach(function (flow) {
+  function mark(step, on) {
+    flow.classList.toggle('hov', on);
+    flow.querySelectorAll('[data-step="' + step + '"]').forEach(function (el) { el.classList.toggle('hl', on); });
+  }
+  flow.querySelectorAll('[data-step]').forEach(function (el) {
+    el.addEventListener('mouseenter', function () { mark(el.dataset.step, true); });
+    el.addEventListener('mouseleave', function () { mark(el.dataset.step, false); });
+  });
+});
+
+</script>
+</body>
+</html>

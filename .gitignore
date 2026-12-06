@@ -1,0 +1,75 @@
+# Sistemas operacionais
+.DS_Store
+Thumbs.db
+Desktop.ini
+
+# Editores
+.vscode/
+.idea/
+*.swp
+*.swo
+
+# Ambiente local
+.env
+.env.*
+!.env.example
+*.local
+apps/web/.env.local
+apps/api/.env
+apps/api/.env.local
+apps/worker/.env
+
+# Dependências e builds
+node_modules/
+vendor/
+dist/
+build/
+target/
+out/
+bin/
+obj/
+.next/
+.next-dev/
+# Gerado pelo Next (muda entre `dev` e `build`); o `typecheck` recria com `next typegen`
+next-env.d.ts
+.turbo/
+coverage/
+*.tsbuildinfo
+
+# Python
+__pycache__/
+.pytest_cache/
+.venv/
+venv/
+
+# Testes e relatórios locais
+test-results/
+playwright-report/
+
+# Logs e temporários
+*.log
+tmp/
+temp/
+.tmp/
+$TMPDIR/
+tmp-validacao/
+
+# Dados locais
+docker/postgres-data/
+
+# Banco e segredos locais do `npm run dev` (sem Docker)
+.dev-data/
+.tunel-data/
+
+# Exportações do Claude Design (o zip carrega cópia do repositório com dados reais de evidência)
+design-reference/
+
+# Evidências de integrações jurídicas (dados reais de partes e advogados: LGPD, nunca versionar)
+evidencias/
+
+# Arquivos sensíveis
+*.key
+*.pem
+*.p12
+*.pfx
+.visual-out/

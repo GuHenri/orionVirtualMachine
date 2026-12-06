@@ -1,0 +1,4527 @@
+{
+  "tables": {
+    "outbox_events": {
+      "name": "outbox_events",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "uuid",
+          "default": null,
+          "check": null,
+          "notNull": true,
+          "comment": null
+        },
+        "tenant_id": {
+          "name": "tenant_id",
+          "type": "uuid",
+          "default": null,
+          "check": null,
+          "notNull": true,
+          "comment": null
+        },
+        "event_type": {
+          "name": "event_type",
+          "type": "text",
+          "default": null,
+          "check": null,
+          "notNull": true,
+          "comment": null
+        },
+        "payload": {
+          "name": "payload",
+          "type": "jsonb",
+          "default": null,
+          "check": null,
+          "notNull": true,
+          "comment": null
+        },
+        "status": {
+          "name": "status",
+          "type": "text",
+          "default": null,
+          "check": null,
+          "notNull": true,
+          "comment": null
+        },
+        "attempt_count": {
+          "name": "attempt_count",
+          "type": "int4",
+          "default": null,
+          "check": null,
+          "notNull": true,
+          "comment": null
+        },
+        "locked_by": {
+          "name": "locked_by",
+          "type": "text",
+          "default": null,
+          "check": null,
+          "notNull": false,
+          "comment": null
+        },
+        "locked_until": {
+          "name": "locked_until",
+          "type": "timestamptz",
+          "default": null,
+          "check": null,
+          "notNull": false,
+          "comment": null
+        },
+        "last_error": {
+          "name": "last_error",
+          "type": "text",
+          "default": null,
+          "check": null,
+          "notNull": false,
+          "comment": null
+        },
+        "correlation_id": {
+          "name": "correlation_id",
+          "type": "text",
+          "default": null,
+          "check": null,
+          "notNull": false,
+          "comment": null
+        },
+        "published_at": {
+          "name": "published_at",
+          "type": "timestamptz",
+          "default": null,
+          "check": null,
+          "notNull": false,
+          "comment": null
+        },
+        "created_at": {
+          "name": "created_at",
+          "type": "timestamptz",
+          "default": null,
+          "check": null,
+          "notNull": true,
+          "comment": null
+        }
+      },
+      "comment": null,
+      "indexes": {
+        "outbox_claim_idx": {
+          "name": "outbox_claim_idx",
+          "unique": false,
+          "columns": [
+            "status",
+            "created_at"
+          ],
+          "type": "btree"
+        }
+      },
+      "constraints": {
+        "outbox_events_status_check": {
+          "type": "CHECK",
+          "name": "outbox_events_status_check",
+          "detail": "(status = ANY (ARRAY['PENDING'::text, 'PROCESSING'::text, 'PUBLISHED'::text, 'FAILED_PERMANENT'::text]))"
+        },
+        "outbox_events_pkey": {
+          "type": "PRIMARY KEY",
+          "name": "outbox_events_pkey",
+          "columnNames": [
+            "id"
+          ]
+        },
+        "outbox_events_tenant_id_fkey": {
+          "type": "FOREIGN KEY",
+          "name": "outbox_events_tenant_id_fkey",
+          "columnNames": [
+            "tenant_id"
+          ],
+          "targetTableName": "tenants",
+          "targetColumnNames": [
+            "id"
+          ],
+          "updateConstraint": "NO_ACTION",
+          "deleteConstraint": "NO_ACTION"
+        }
+      }
+    },
+    "access_profiles": {
+      "name": "access_profiles",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "uuid",
+          "default": null,
+          "check": null,
+          "notNull": true,
+          "comment": null
+        },
+        "tenant_id": {
+          "name": "tenant_id",
+          "type": "uuid",
+          "default": null,
+          "check": null,
+          "notNull": true,
+          "comment": null
+        },
+        "code": {
+          "name": "code",
+          "type": "text",
+          "default": null,
+          "check": null,
+          "notNull": true,
+          "comment": null
+        },
+        "name": {
+          "name": "name",
+          "type": "text",
+          "default": null,
+          "check": null,
+          "notNull": true,
+          "comment": null
+        }
+      },
+      "comment": null,
+      "indexes": {},
+      "constraints": {
+        "access_profiles_id_tenant_id_key": {
+          "type": "UNIQUE",
+          "name": "access_profiles_id_tenant_id_key",
+          "columnNames": [
+            "id",
+            "tenant_id"
+          ]
+        },
+        "access_profiles_pkey": {
+          "type": "PRIMARY KEY",
+          "name": "access_profiles_pkey",
+          "columnNames": [
+            "id"
+          ]
+        },
+        "access_profiles_tenant_id_code_key": {
+          "type": "UNIQUE",
+          "name": "access_profiles_tenant_id_code_key",
+          "columnNames": [
+            "tenant_id",
+            "code"
+          ]
+        },
+        "access_profiles_tenant_id_fkey": {
+          "type": "FOREIGN KEY",
+          "name": "access_profiles_tenant_id_fkey",
+          "columnNames": [
+            "tenant_id"
+          ],
+          "targetTableName": "tenants",
+          "targetColumnNames": [
+            "id"
+          ],
+          "updateConstraint": "NO_ACTION",
+          "deleteConstraint": "NO_ACTION"
+        }
+      }
+    },
+    "audit_events": {
+      "name": "audit_events",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "uuid",
+          "default": null,
+          "check": null,
+          "notNull": true,
+          "comment": null
+        },
+        "tenant_id": {
+          "name": "tenant_id",
+          "type": "uuid",
+          "default": null,
+          "check": null,
+          "notNull": true,
+          "comment": null
+        },
+        "actor_user_id": {
+          "name": "actor_user_id",
+          "type": "uuid",
+          "default": null,
+          "check": null,
+          "notNull": false,
+          "comment": null
+        },
+        "action": {
+          "name": "action",
+          "type": "text",
+          "default": null,
+          "check": null,
+          "notNull": true,
+          "comment": null
+        },
+        "entity": {
+          "name": "entity",
+          "type": "text",
+          "default": null,
+          "check": null,
+          "notNull": true,
+          "comment": null
+        },
+        "entity_id": {
+          "name": "entity_id",
+          "type": "text",
+          "default": null,
+          "check": null,
+          "notNull": false,
+          "comment": null
+        },
+        "result": {
+          "name": "result",
+          "type": "text",
+          "default": null,
+          "check": null,
+          "notNull": true,
+          "comment": null
+        },
+        "origin": {
+          "name": "origin",
+          "type": "text",
+          "default": null,
+          "check": null,
+          "notNull": false,
+          "comment": null
+        },
+        "correlation_id": {
+          "name": "correlation_id",
+          "type": "text",
+          "default": null,
+          "check": null,
+          "notNull": false,
+          "comment": null
+        },
+        "before_state": {
+          "name": "before_state",
+          "type": "jsonb",
+          "default": null,
+          "check": null,
+          "notNull": false,
+          "comment": null
+        },
+        "after_state": {
+          "name": "after_state",
+          "type": "jsonb",
+          "default": null,
+          "check": null,
+          "notNull": false,
+          "comment": null
+        },
+        "metadata": {
+          "name": "metadata",
+          "type": "jsonb",
+          "default": null,
+          "check": null,
+          "notNull": true,
+          "comment": null
+        },
+        "created_at": {
+          "name": "created_at",
+          "type": "timestamptz",
+          "default": null,
+          "check": null,
+          "notNull": true,
+          "comment": null
+        }
+      },
+      "comment": null,
+      "indexes": {
+        "audit_events_tenant_created_idx": {
+          "name": "audit_events_tenant_created_idx",
+          "unique": false,
+          "columns": [
+            "tenant_id",
+            "created_at"
+          ],
+          "type": "btree"
+        }
+      },
+      "constraints": {
+        "audit_events_result_check": {
+          "type": "CHECK",
+          "name": "audit_events_result_check",
+          "detail": "(result = ANY (ARRAY['SUCCESS'::text, 'DENIED'::text, 'FAILURE'::text]))"
+        },
+        "audit_events_pkey": {
+          "type": "PRIMARY KEY",
+          "name": "audit_events_pkey",
+          "columnNames": [
+            "id"
+          ]
+        },
+        "audit_events_tenant_id_fkey": {
+          "type": "FOREIGN KEY",
+          "name": "audit_events_tenant_id_fkey",
+          "columnNames": [
+            "tenant_id"
+          ],
+          "targetTableName": "tenants",
+          "targetColumnNames": [
+            "id"
+          ],
+          "updateConstraint": "NO_ACTION",
+          "deleteConstraint": "NO_ACTION"
+        }
+      }
+    },
+    "auth_sessions": {
+      "name": "auth_sessions",
+      "columns": {
+        "jti": {
+          "name": "jti",
+          "type": "uuid",
+          "default": null,
+          "check": null,
+          "notNull": true,
+          "comment": null
+        },
+        "identity_id": {
+          "name": "identity_id",
+          "type": "uuid",
+          "default": null,
+          "check": null,
+          "notNull": false,
+          "comment": null
+        },
+        "scope": {
+          "name": "scope",
+          "type": "text",
+          "default": null,
+          "check": null,
+          "notNull": true,
+          "comment": null
+        },
+        "user_id": {
+          "name": "user_id",
+          "type": "uuid",
+          "default": null,
+          "check": null,
+          "notNull": false,
+          "comment": null
+        },
+        "tenant_id": {
+          "name": "tenant_id",
+          "type": "uuid",
+          "default": null,
+          "check": null,
+          "notNull": false,
+          "comment": null
+        },
+        "created_at": {
+          "name": "created_at",
+          "type": "timestamptz",
+          "default": null,
+          "check": null,
+          "notNull": true,
+          "comment": null
+        },
+        "expires_at": {
+          "name": "expires_at",
+          "type": "timestamptz",
+          "default": null,
+          "check": null,
+          "notNull": true,
+          "comment": null
+        },
+        "revoked_at": {
+          "name": "revoked_at",
+          "type": "timestamptz",
+          "default": null,
+          "check": null,
+          "notNull": false,
+          "comment": null
+        },
+        "revoked_reason": {
+          "name": "revoked_reason",
+          "type": "text",
+          "default": null,
+          "check": null,
+          "notNull": false,
+          "comment": null
+        }
+      },
+      "comment": null,
+      "indexes": {
+        "auth_sessions_identity_idx": {
+          "name": "auth_sessions_identity_idx",
+          "unique": false,
+          "columns": [
+            "identity_id"
+          ],
+          "type": "btree"
+        }
+      },
+      "constraints": {
+        "auth_sessions_check": {
+          "type": "CHECK",
+          "name": "auth_sessions_check",
+          "detail": "((scope = 'TENANT'::text) = ((user_id IS NOT NULL) AND (tenant_id IS NOT NULL)))"
+        },
+        "auth_sessions_check1": {
+          "type": "CHECK",
+          "name": "auth_sessions_check1",
+          "detail": "((scope = 'TENANT'::text) OR (identity_id IS NOT NULL))"
+        },
+        "auth_sessions_scope_check": {
+          "type": "CHECK",
+          "name": "auth_sessions_scope_check",
+          "detail": "(scope = ANY (ARRAY['TENANT'::text, 'IDENTITY'::text]))"
+        },
+        "auth_sessions_pkey": {
+          "type": "PRIMARY KEY",
+          "name": "auth_sessions_pkey",
+          "columnNames": [
+            "jti"
+          ]
+        },
+        "auth_sessions_identity_id_fkey": {
+          "type": "FOREIGN KEY",
+          "name": "auth_sessions_identity_id_fkey",
+          "columnNames": [
+            "identity_id"
+          ],
+          "targetTableName": "identities",
+          "targetColumnNames": [
+            "id"
+          ],
+          "updateConstraint": "NO_ACTION",
+          "deleteConstraint": "NO_ACTION"
+        }
+      }
+    },
+    "auth_tokens": {
+      "name": "auth_tokens",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "uuid",
+          "default": null,
+          "check": null,
+          "notNull": true,
+          "comment": null
+        },
+        "identity_id": {
+          "name": "identity_id",
+          "type": "uuid",
+          "default": null,
+          "check": null,
+          "notNull": true,
+          "comment": null
+        },
+        "purpose": {
+          "name": "purpose",
+          "type": "text",
+          "default": null,
+          "check": null,
+          "notNull": true,
+          "comment": null
+        },
+        "token_hash": {
+          "name": "token_hash",
+          "type": "text",
+          "default": null,
+          "check": null,
+          "notNull": true,
+          "comment": null
+        },
+        "expires_at": {
+          "name": "expires_at",
+          "type": "timestamptz",
+          "default": null,
+          "check": null,
+          "notNull": true,
+          "comment": null
+        },
+        "consumed_at": {
+          "name": "consumed_at",
+          "type": "timestamptz",
+          "default": null,
+          "check": null,
+          "notNull": false,
+          "comment": null
+        },
+        "created_at": {
+          "name": "created_at",
+          "type": "timestamptz",
+          "default": null,
+          "check": null,
+          "notNull": true,
+          "comment": null
+        }
+      },
+      "comment": null,
+      "indexes": {},
+      "constraints": {
+        "auth_tokens_purpose_check": {
+          "type": "CHECK",
+          "name": "auth_tokens_purpose_check",
+          "detail": "(purpose = ANY (ARRAY['EMAIL_VERIFICATION'::text, 'PASSWORD_RESET'::text]))"
+        },
+        "auth_tokens_token_hash_check": {
+          "type": "CHECK",
+          "name": "auth_tokens_token_hash_check",
+          "detail": "(token_hash ~ '^[0-9a-f]{64}$'::text)"
+        },
+        "auth_tokens_pkey": {
+          "type": "PRIMARY KEY",
+          "name": "auth_tokens_pkey",
+          "columnNames": [
+            "id"
+          ]
+        },
+        "auth_tokens_token_hash_key": {
+          "type": "UNIQUE",
+          "name": "auth_tokens_token_hash_key",
+          "columnNames": [
+            "token_hash"
+          ]
+        },
+        "auth_tokens_identity_id_fkey": {
+          "type": "FOREIGN KEY",
+          "name": "auth_tokens_identity_id_fkey",
+          "columnNames": [
+            "identity_id"
+          ],
+          "targetTableName": "identities",
+          "targetColumnNames": [
+            "id"
+          ],
+          "updateConstraint": "NO_ACTION",
+          "deleteConstraint": "NO_ACTION"
+        }
+      }
+    },
+    "collection_items": {
+      "name": "collection_items",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "uuid",
+          "default": null,
+          "check": null,
+          "notNull": true,
+          "comment": null
+        },
+        "tenant_id": {
+          "name": "tenant_id",
+          "type": "uuid",
+          "default": null,
+          "check": null,
+          "notNull": true,
+          "comment": null
+        },
+        "run_id": {
+          "name": "run_id",
+          "type": "uuid",
+          "default": null,
+          "check": null,
+          "notNull": true,
+          "comment": null
+        },
+        "process_number": {
+          "name": "process_number",
+          "type": "text",
+          "default": null,
+          "check": null,
+          "notNull": true,
+          "comment": null
+        },
+        "status": {
+          "name": "status",
+          "type": "text",
+          "default": null,
+          "check": null,
+          "notNull": true,
+          "comment": null
+        },
+        "attempts": {
+          "name": "attempts",
+          "type": "int4",
+          "default": null,
+          "check": null,
+          "notNull": true,
+          "comment": null
+        },
+        "next_attempt_at": {
+          "name": "next_attempt_at",
+          "type": "timestamptz",
+          "default": null,
+          "check": null,
+          "notNull": false,
+          "comment": null
+        },
+        "last_reason": {
+          "name": "last_reason",
+          "type": "text",
+          "default": null,
+          "check": null,
+          "notNull": false,
+          "comment": null
+        },
+        "last_failure_code": {
+          "name": "last_failure_code",
+          "type": "text",
+          "default": null,
+          "check": null,
+          "notNull": false,
+          "comment": null
+        },
+        "last_http_status": {
+          "name": "last_http_status",
+          "type": "int4",
+          "default": null,
+          "check": null,
+          "notNull": false,
+          "comment": null
+        },
+        "last_duration_ms": {
+          "name": "last_duration_ms",
+          "type": "int4",
+          "default": null,
+          "check": null,
+          "notNull": false,
+          "comment": null
+        },
+        "anomaly": {
+          "name": "anomaly",
+          "type": "text",
+          "default": null,
+          "check": null,
+          "notNull": false,
+          "comment": null
+        },
+        "locked_by": {
+          "name": "locked_by",
+          "type": "text",
+          "default": null,
+          "check": null,
+          "notNull": false,
+          "comment": null
+        },
+        "locked_until": {
+          "name": "locked_until",
+          "type": "timestamptz",
+          "default": null,
+          "check": null,
+          "notNull": false,
+          "comment": null
+        },
+        "started_at": {
+          "name": "started_at",
+          "type": "timestamptz",
+          "default": null,
+          "check": null,
+          "notNull": false,
+          "comment": null
+        },
+        "finished_at": {
+          "name": "finished_at",
+          "type": "timestamptz",
+          "default": null,
+          "check": null,
+          "notNull": false,
+          "comment": null
+        },
+        "created_at": {
+          "name": "created_at",
+          "type": "timestamptz",
+          "default": null,
+          "check": null,
+          "notNull": true,
+          "comment": null
+        },
+        "updated_at": {
+          "name": "updated_at",
+          "type": "timestamptz",
+          "default": null,
+          "check": null,
+          "notNull": true,
+          "comment": null
+        }
+      },
+      "comment": null,
+      "indexes": {
+        "collection_items_claim_idx": {
+          "name": "collection_items_claim_idx",
+          "unique": false,
+          "columns": [
+            "status",
+            "next_attempt_at"
+          ],
+          "type": "btree"
+        },
+        "collection_items_run_idx": {
+          "name": "collection_items_run_idx",
+          "unique": false,
+          "columns": [
+            "run_id",
+            "status"
+          ],
+          "type": "btree"
+        }
+      },
+      "constraints": {
+        "collection_items_process_number_check": {
+          "type": "CHECK",
+          "name": "collection_items_process_number_check",
+          "detail": "(process_number ~ '^[0-9]{1,25}$'::text)"
+        },
+        "collection_items_status_check": {
+          "type": "CHECK",
+          "name": "collection_items_status_check",
+          "detail": "(status = ANY (ARRAY['PENDING'::text, 'RUNNING'::text, 'CONCLUSIVE_DATA'::text, 'CONCLUSIVE_NOT_FOUND'::text, 'INCOMPLETE'::text, 'FAILED_PERMANENT'::text, 'SKIPPED_SIGILO'::text, 'SKIPPED_INVALID_NUMBER'::text]))"
+        },
+        "collection_items_pkey": {
+          "type": "PRIMARY KEY",
+          "name": "collection_items_pkey",
+          "columnNames": [
+            "id"
+          ]
+        },
+        "collection_items_run_id_process_number_key": {
+          "type": "UNIQUE",
+          "name": "collection_items_run_id_process_number_key",
+          "columnNames": [
+            "run_id",
+            "process_number"
+          ]
+        },
+        "collection_items_run_id_tenant_id_fkey": {
+          "type": "FOREIGN KEY",
+          "name": "collection_items_run_id_tenant_id_fkey",
+          "columnNames": [
+            "run_id",
+            "tenant_id"
+          ],
+          "targetTableName": "collection_runs",
+          "targetColumnNames": [
+            "id",
+            "tenant_id"
+          ],
+          "updateConstraint": "NO_ACTION",
+          "deleteConstraint": "NO_ACTION"
+        },
+        "collection_items_tenant_id_fkey": {
+          "type": "FOREIGN KEY",
+          "name": "collection_items_tenant_id_fkey",
+          "columnNames": [
+            "tenant_id"
+          ],
+          "targetTableName": "tenants",
+          "targetColumnNames": [
+            "id"
+          ],
+          "updateConstraint": "NO_ACTION",
+          "deleteConstraint": "NO_ACTION"
+        }
+      }
+    },
+    "collection_runs": {
+      "name": "collection_runs",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "uuid",
+          "default": null,
+          "check": null,
+          "notNull": true,
+          "comment": null
+        },
+        "tenant_id": {
+          "name": "tenant_id",
+          "type": "uuid",
+          "default": null,
+          "check": null,
+          "notNull": true,
+          "comment": null
+        },
+        "requested_by": {
+          "name": "requested_by",
+          "type": "uuid",
+          "default": null,
+          "check": null,
+          "notNull": false,
+          "comment": null
+        },
+        "origin": {
+          "name": "origin",
+          "type": "text",
+          "default": null,
+          "check": null,
+          "notNull": true,
+          "comment": null
+        },
+        "mode": {
+          "name": "mode",
+          "type": "text",
+          "default": null,
+          "check": null,
+          "notNull": true,
+          "comment": null
+        },
+        "status": {
+          "name": "status",
+          "type": "text",
+          "default": null,
+          "check": null,
+          "notNull": true,
+          "comment": null
+        },
+        "query": {
+          "name": "query",
+          "type": "jsonb",
+          "default": null,
+          "check": null,
+          "notNull": true,
+          "comment": null
+        },
+        "query_fingerprint": {
+          "name": "query_fingerprint",
+          "type": "text",
+          "default": null,
+          "check": null,
+          "notNull": true,
+          "comment": null
+        },
+        "discovery_state": {
+          "name": "discovery_state",
+          "type": "jsonb",
+          "default": null,
+          "check": null,
+          "notNull": true,
+          "comment": null
+        },
+        "discovery_done": {
+          "name": "discovery_done",
+          "type": "bool",
+          "default": null,
+          "check": null,
+          "notNull": true,
+          "comment": null
+        },
+        "pause_reason": {
+          "name": "pause_reason",
+          "type": "text",
+          "default": null,
+          "check": null,
+          "notNull": false,
+          "comment": null
+        },
+        "next_attempt_at": {
+          "name": "next_attempt_at",
+          "type": "timestamptz",
+          "default": null,
+          "check": null,
+          "notNull": false,
+          "comment": null
+        },
+        "locked_by": {
+          "name": "locked_by",
+          "type": "text",
+          "default": null,
+          "check": null,
+          "notNull": false,
+          "comment": null
+        },
+        "locked_until": {
+          "name": "locked_until",
+          "type": "timestamptz",
+          "default": null,
+          "check": null,
+          "notNull": false,
+          "comment": null
+        },
+        "correlation_id": {
+          "name": "correlation_id",
+          "type": "text",
+          "default": null,
+          "check": null,
+          "notNull": false,
+          "comment": null
+        },
+        "created_at": {
+          "name": "created_at",
+          "type": "timestamptz",
+          "default": null,
+          "check": null,
+          "notNull": true,
+          "comment": null
+        },
+        "updated_at": {
+          "name": "updated_at",
+          "type": "timestamptz",
+          "default": null,
+          "check": null,
+          "notNull": true,
+          "comment": null
+        },
+        "started_at": {
+          "name": "started_at",
+          "type": "timestamptz",
+          "default": null,
+          "check": null,
+          "notNull": false,
+          "comment": null
+        },
+        "finished_at": {
+          "name": "finished_at",
+          "type": "timestamptz",
+          "default": null,
+          "check": null,
+          "notNull": false,
+          "comment": null
+        }
+      },
+      "comment": null,
+      "indexes": {
+        "collection_runs_active_uq": {
+          "name": "collection_runs_active_uq",
+          "unique": true,
+          "columns": [
+            "tenant_id",
+            "query_fingerprint"
+          ],
+          "type": "btree"
+        },
+        "collection_runs_claim_idx": {
+          "name": "collection_runs_claim_idx",
+          "unique": false,
+          "columns": [
+            "status",
+            "discovery_done",
+            "created_at"
+          ],
+          "type": "btree"
+        }
+      },
+      "constraints": {
+        "collection_runs_mode_check": {
+          "type": "CHECK",
+          "name": "collection_runs_mode_check",
+          "detail": "(mode = ANY (ARRAY['FULL'::text, 'INCREMENTAL'::text]))"
+        },
+        "collection_runs_origin_check": {
+          "type": "CHECK",
+          "name": "collection_runs_origin_check",
+          "detail": "(origin = ANY (ARRAY['HUMAN'::text, 'SYSTEM'::text]))"
+        },
+        "collection_runs_status_check": {
+          "type": "CHECK",
+          "name": "collection_runs_status_check",
+          "detail": "(status = ANY (ARRAY['QUEUED'::text, 'RUNNING'::text, 'PAUSED'::text, 'COMPLETED'::text, 'COMPLETED_WITH_GAPS'::text, 'FAILED'::text, 'CANCELLED'::text]))"
+        },
+        "collection_runs_id_tenant_id_key": {
+          "type": "UNIQUE",
+          "name": "collection_runs_id_tenant_id_key",
+          "columnNames": [
+            "id",
+            "tenant_id"
+          ]
+        },
+        "collection_runs_pkey": {
+          "type": "PRIMARY KEY",
+          "name": "collection_runs_pkey",
+          "columnNames": [
+            "id"
+          ]
+        },
+        "collection_runs_requested_by_tenant_id_fkey": {
+          "type": "FOREIGN KEY",
+          "name": "collection_runs_requested_by_tenant_id_fkey",
+          "columnNames": [
+            "requested_by",
+            "tenant_id"
+          ],
+          "targetTableName": "users",
+          "targetColumnNames": [
+            "id",
+            "tenant_id"
+          ],
+          "updateConstraint": "NO_ACTION",
+          "deleteConstraint": "NO_ACTION"
+        },
+        "collection_runs_tenant_id_fkey": {
+          "type": "FOREIGN KEY",
+          "name": "collection_runs_tenant_id_fkey",
+          "columnNames": [
+            "tenant_id"
+          ],
+          "targetTableName": "tenants",
+          "targetColumnNames": [
+            "id"
+          ],
+          "updateConstraint": "NO_ACTION",
+          "deleteConstraint": "NO_ACTION"
+        }
+      }
+    },
+    "deadline_automation_runs": {
+      "name": "deadline_automation_runs",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "uuid",
+          "default": null,
+          "check": null,
+          "notNull": true,
+          "comment": null
+        },
+        "tenant_id": {
+          "name": "tenant_id",
+          "type": "uuid",
+          "default": null,
+          "check": null,
+          "notNull": true,
+          "comment": null
+        },
+        "requested_by": {
+          "name": "requested_by",
+          "type": "uuid",
+          "default": null,
+          "check": null,
+          "notNull": true,
+          "comment": null
+        },
+        "uf": {
+          "name": "uf",
+          "type": "bpchar",
+          "default": null,
+          "check": null,
+          "notNull": true,
+          "comment": null
+        },
+        "status": {
+          "name": "status",
+          "type": "text",
+          "default": null,
+          "check": null,
+          "notNull": true,
+          "comment": null
+        },
+        "stage": {
+          "name": "stage",
+          "type": "text",
+          "default": null,
+          "check": null,
+          "notNull": true,
+          "comment": null
+        },
+        "processes_found": {
+          "name": "processes_found",
+          "type": "int4",
+          "default": null,
+          "check": null,
+          "notNull": true,
+          "comment": null
+        },
+        "processes_done": {
+          "name": "processes_done",
+          "type": "int4",
+          "default": null,
+          "check": null,
+          "notNull": true,
+          "comment": null
+        },
+        "publications_read": {
+          "name": "publications_read",
+          "type": "int4",
+          "default": null,
+          "check": null,
+          "notNull": true,
+          "comment": null
+        },
+        "deadlines_created": {
+          "name": "deadlines_created",
+          "type": "int4",
+          "default": null,
+          "check": null,
+          "notNull": true,
+          "comment": null
+        },
+        "not_persisted": {
+          "name": "not_persisted",
+          "type": "int4",
+          "default": null,
+          "check": null,
+          "notNull": true,
+          "comment": null
+        },
+        "sigilo_unverified": {
+          "name": "sigilo_unverified",
+          "type": "int4",
+          "default": null,
+          "check": null,
+          "notNull": true,
+          "comment": null
+        },
+        "failure_code": {
+          "name": "failure_code",
+          "type": "text",
+          "default": null,
+          "check": null,
+          "notNull": false,
+          "comment": null
+        },
+        "started_at": {
+          "name": "started_at",
+          "type": "timestamptz",
+          "default": null,
+          "check": null,
+          "notNull": true,
+          "comment": null
+        },
+        "updated_at": {
+          "name": "updated_at",
+          "type": "timestamptz",
+          "default": null,
+          "check": null,
+          "notNull": true,
+          "comment": null
+        },
+        "finished_at": {
+          "name": "finished_at",
+          "type": "timestamptz",
+          "default": null,
+          "check": null,
+          "notNull": false,
+          "comment": null
+        }
+      },
+      "comment": null,
+      "indexes": {
+        "deadline_automation_runs_running_uq": {
+          "name": "deadline_automation_runs_running_uq",
+          "unique": true,
+          "columns": [
+            "tenant_id"
+          ],
+          "type": "btree"
+        },
+        "deadline_automation_runs_tenant_idx": {
+          "name": "deadline_automation_runs_tenant_idx",
+          "unique": false,
+          "columns": [
+            "tenant_id",
+            "started_at"
+          ],
+          "type": "btree"
+        }
+      },
+      "constraints": {
+        "deadline_automation_runs_check": {
+          "type": "CHECK",
+          "name": "deadline_automation_runs_check",
+          "detail": "((status = 'RUNNING'::text) = (finished_at IS NULL))"
+        },
+        "deadline_automation_runs_deadlines_created_check": {
+          "type": "CHECK",
+          "name": "deadline_automation_runs_deadlines_created_check",
+          "detail": "(deadlines_created >= 0)"
+        },
+        "deadline_automation_runs_failure_code_check": {
+          "type": "CHECK",
+          "name": "deadline_automation_runs_failure_code_check",
+          "detail": "((failure_code IS NULL) OR (failure_code ~ '^[A-Z_]{1,40}$'::text))"
+        },
+        "deadline_automation_runs_not_persisted_check": {
+          "type": "CHECK",
+          "name": "deadline_automation_runs_not_persisted_check",
+          "detail": "(not_persisted >= 0)"
+        },
+        "deadline_automation_runs_processes_done_check": {
+          "type": "CHECK",
+          "name": "deadline_automation_runs_processes_done_check",
+          "detail": "(processes_done >= 0)"
+        },
+        "deadline_automation_runs_processes_found_check": {
+          "type": "CHECK",
+          "name": "deadline_automation_runs_processes_found_check",
+          "detail": "(processes_found >= 0)"
+        },
+        "deadline_automation_runs_publications_read_check": {
+          "type": "CHECK",
+          "name": "deadline_automation_runs_publications_read_check",
+          "detail": "(publications_read >= 0)"
+        },
+        "deadline_automation_runs_sigilo_unverified_check": {
+          "type": "CHECK",
+          "name": "deadline_automation_runs_sigilo_unverified_check",
+          "detail": "(sigilo_unverified >= 0)"
+        },
+        "deadline_automation_runs_stage_check": {
+          "type": "CHECK",
+          "name": "deadline_automation_runs_stage_check",
+          "detail": "(stage = ANY (ARRAY['DISCOVERY'::text, 'ANALYSIS'::text, 'DONE'::text]))"
+        },
+        "deadline_automation_runs_status_check": {
+          "type": "CHECK",
+          "name": "deadline_automation_runs_status_check",
+          "detail": "(status = ANY (ARRAY['RUNNING'::text, 'COMPLETED'::text, 'PARTIAL'::text, 'FAILED'::text, 'INTERRUPTED'::text]))"
+        },
+        "deadline_automation_runs_uf_check": {
+          "type": "CHECK",
+          "name": "deadline_automation_runs_uf_check",
+          "detail": "(uf ~ '^[A-Z]{2}$'::text)"
+        },
+        "deadline_automation_runs_id_tenant_id_key": {
+          "type": "UNIQUE",
+          "name": "deadline_automation_runs_id_tenant_id_key",
+          "columnNames": [
+            "id",
+            "tenant_id"
+          ]
+        },
+        "deadline_automation_runs_pkey": {
+          "type": "PRIMARY KEY",
+          "name": "deadline_automation_runs_pkey",
+          "columnNames": [
+            "id"
+          ]
+        },
+        "deadline_automation_runs_requested_by_tenant_id_fkey": {
+          "type": "FOREIGN KEY",
+          "name": "deadline_automation_runs_requested_by_tenant_id_fkey",
+          "columnNames": [
+            "requested_by",
+            "tenant_id"
+          ],
+          "targetTableName": "users",
+          "targetColumnNames": [
+            "id",
+            "tenant_id"
+          ],
+          "updateConstraint": "NO_ACTION",
+          "deleteConstraint": "NO_ACTION"
+        },
+        "deadline_automation_runs_tenant_id_fkey": {
+          "type": "FOREIGN KEY",
+          "name": "deadline_automation_runs_tenant_id_fkey",
+          "columnNames": [
+            "tenant_id"
+          ],
+          "targetTableName": "tenants",
+          "targetColumnNames": [
+            "id"
+          ],
+          "updateConstraint": "NO_ACTION",
+          "deleteConstraint": "NO_ACTION"
+        }
+      }
+    },
+    "deadline_expectations": {
+      "name": "deadline_expectations",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "uuid",
+          "default": null,
+          "check": null,
+          "notNull": true,
+          "comment": null
+        },
+        "tenant_id": {
+          "name": "tenant_id",
+          "type": "uuid",
+          "default": null,
+          "check": null,
+          "notNull": true,
+          "comment": null
+        },
+        "deadline_id": {
+          "name": "deadline_id",
+          "type": "uuid",
+          "default": null,
+          "check": null,
+          "notNull": true,
+          "comment": null
+        },
+        "process_number": {
+          "name": "process_number",
+          "type": "text",
+          "default": null,
+          "check": null,
+          "notNull": true,
+          "comment": null
+        },
+        "condition_kind": {
+          "name": "condition_kind",
+          "type": "text",
+          "default": null,
+          "check": null,
+          "notNull": true,
+          "comment": null
+        },
+        "expected_marco": {
+          "name": "expected_marco",
+          "type": "text",
+          "default": null,
+          "check": null,
+          "notNull": true,
+          "comment": null
+        },
+        "status": {
+          "name": "status",
+          "type": "text",
+          "default": null,
+          "check": null,
+          "notNull": true,
+          "comment": null
+        },
+        "evidence_kind": {
+          "name": "evidence_kind",
+          "type": "text",
+          "default": null,
+          "check": null,
+          "notNull": false,
+          "comment": null
+        },
+        "evidence_ref": {
+          "name": "evidence_ref",
+          "type": "text",
+          "default": null,
+          "check": null,
+          "notNull": false,
+          "comment": null
+        },
+        "event_date": {
+          "name": "event_date",
+          "type": "date",
+          "default": null,
+          "check": null,
+          "notNull": false,
+          "comment": null
+        },
+        "marco_event_kind": {
+          "name": "marco_event_kind",
+          "type": "text",
+          "default": null,
+          "check": null,
+          "notNull": false,
+          "comment": null
+        },
+        "confirmed_by": {
+          "name": "confirmed_by",
+          "type": "uuid",
+          "default": null,
+          "check": null,
+          "notNull": false,
+          "comment": null
+        },
+        "confirmed_at": {
+          "name": "confirmed_at",
+          "type": "timestamptz",
+          "default": null,
+          "check": null,
+          "notNull": false,
+          "comment": null
+        },
+        "condition_status": {
+          "name": "condition_status",
+          "type": "text",
+          "default": null,
+          "check": null,
+          "notNull": true,
+          "comment": null
+        },
+        "condition_evidence_kind": {
+          "name": "condition_evidence_kind",
+          "type": "text",
+          "default": null,
+          "check": null,
+          "notNull": false,
+          "comment": null
+        },
+        "condition_evidence_ref": {
+          "name": "condition_evidence_ref",
+          "type": "text",
+          "default": null,
+          "check": null,
+          "notNull": false,
+          "comment": null
+        },
+        "condition_date": {
+          "name": "condition_date",
+          "type": "date",
+          "default": null,
+          "check": null,
+          "notNull": false,
+          "comment": null
+        },
+        "condition_confirmed_by": {
+          "name": "condition_confirmed_by",
+          "type": "uuid",
+          "default": null,
+          "check": null,
+          "notNull": false,
+          "comment": null
+        },
+        "condition_confirmed_at": {
+          "name": "condition_confirmed_at",
+          "type": "timestamptz",
+          "default": null,
+          "check": null,
+          "notNull": false,
+          "comment": null
+        },
+        "created_at": {
+          "name": "created_at",
+          "type": "timestamptz",
+          "default": null,
+          "check": null,
+          "notNull": true,
+          "comment": null
+        },
+        "updated_at": {
+          "name": "updated_at",
+          "type": "timestamptz",
+          "default": null,
+          "check": null,
+          "notNull": true,
+          "comment": null
+        }
+      },
+      "comment": null,
+      "indexes": {
+        "deadline_expectations_process_idx": {
+          "name": "deadline_expectations_process_idx",
+          "unique": false,
+          "columns": [
+            "tenant_id",
+            "process_number"
+          ],
+          "type": "btree"
+        }
+      },
+      "constraints": {
+        "deadline_expectations_check": {
+          "type": "CHECK",
+          "name": "deadline_expectations_check",
+          "detail": "((status <> 'WAITING_EVENT'::text) OR ((event_date IS NULL) AND (evidence_kind IS NULL) AND (evidence_ref IS NULL)))"
+        },
+        "deadline_expectations_check1": {
+          "type": "CHECK",
+          "name": "deadline_expectations_check1",
+          "detail": "((status <> 'EVENT_PROPOSED'::text) OR ((evidence_kind IS NOT NULL) AND (evidence_ref IS NOT NULL)))"
+        },
+        "deadline_expectations_check2": {
+          "type": "CHECK",
+          "name": "deadline_expectations_check2",
+          "detail": "((status <> 'EVENT_CONFIRMED'::text) OR ((confirmed_by IS NOT NULL) AND (confirmed_at IS NOT NULL) AND (event_date IS NOT NULL) AND (evidence_ref IS NOT NULL) AND (evidence_kind = ANY (ARRAY['DJEN_PUBLICATION'::text, 'HUMAN_DECLARED'::text]))))"
+        },
+        "deadline_expectations_check3": {
+          "type": "CHECK",
+          "name": "deadline_expectations_check3",
+          "detail": "((status = ANY (ARRAY['EVENT_PROPOSED'::text, 'EVENT_CONFIRMED'::text])) = (marco_event_kind IS NOT NULL))"
+        },
+        "deadline_expectations_check4": {
+          "type": "CHECK",
+          "name": "deadline_expectations_check4",
+          "detail": "((expected_marco <> 'INTIMACAO_SUBSEQUENTE'::text) OR (marco_event_kind IS NULL) OR (marco_event_kind = 'INTIMACAO_POSTERIOR'::text))"
+        },
+        "deadline_expectations_check5": {
+          "type": "CHECK",
+          "name": "deadline_expectations_check5",
+          "detail": "((expected_marco <> 'DATA_DO_EVENTO'::text) OR (marco_event_kind IS NULL) OR (marco_event_kind = 'DATA_DO_EVENTO'::text))"
+        },
+        "deadline_expectations_check6": {
+          "type": "CHECK",
+          "name": "deadline_expectations_check6",
+          "detail": "((condition_status <> 'NOT_VERIFIED'::text) OR ((condition_evidence_kind IS NULL) AND (condition_evidence_ref IS NULL) AND (condition_date IS NULL) AND (condition_confirmed_by IS NULL)))"
+        },
+        "deadline_expectations_check7": {
+          "type": "CHECK",
+          "name": "deadline_expectations_check7",
+          "detail": "((condition_status <> 'EVIDENCE_PROPOSED'::text) OR ((condition_evidence_kind IS NOT NULL) AND (condition_evidence_ref IS NOT NULL)))"
+        },
+        "deadline_expectations_check8": {
+          "type": "CHECK",
+          "name": "deadline_expectations_check8",
+          "detail": "((condition_status <> 'CONFIRMED_BY_HUMAN'::text) OR ((condition_confirmed_by IS NOT NULL) AND (condition_confirmed_at IS NOT NULL) AND (condition_date IS NOT NULL) AND (condition_evidence_ref IS NOT NULL) AND (condition_evidence_kind = ANY (ARRAY['DJEN_PUBLICATION'::text, 'HUMAN_DECLARED'::text]))))"
+        },
+        "deadline_expectations_condition_evidence_kind_check": {
+          "type": "CHECK",
+          "name": "deadline_expectations_condition_evidence_kind_check",
+          "detail": "((condition_evidence_kind IS NULL) OR (condition_evidence_kind = ANY (ARRAY['DJEN_PUBLICATION'::text, 'DATAJUD_MOVEMENT_INDICATION'::text, 'HUMAN_DECLARED'::text])))"
+        },
+        "deadline_expectations_condition_evidence_ref_check": {
+          "type": "CHECK",
+          "name": "deadline_expectations_condition_evidence_ref_check",
+          "detail": "((condition_evidence_ref IS NULL) OR ((char_length(condition_evidence_ref) >= 1) AND (char_length(condition_evidence_ref) <= 120)))"
+        },
+        "deadline_expectations_condition_kind_check": {
+          "type": "CHECK",
+          "name": "deadline_expectations_condition_kind_check",
+          "detail": "(condition_kind = ANY (ARRAY['CALCULO_APRESENTADO'::text, 'JUNTADA_DOCUMENTO'::text, 'MANIFESTACAO_OUTRA_PARTE'::text, 'PERICIA_REALIZADA'::text, 'INTIMACAO_ESPECIFICA'::text, 'CIENCIA_EFETIVA'::text, 'OUTRO'::text]))"
+        },
+        "deadline_expectations_condition_status_check": {
+          "type": "CHECK",
+          "name": "deadline_expectations_condition_status_check",
+          "detail": "(condition_status = ANY (ARRAY['NOT_VERIFIED'::text, 'EVIDENCE_PROPOSED'::text, 'CONFIRMED_BY_HUMAN'::text]))"
+        },
+        "deadline_expectations_evidence_kind_check": {
+          "type": "CHECK",
+          "name": "deadline_expectations_evidence_kind_check",
+          "detail": "((evidence_kind IS NULL) OR (evidence_kind = ANY (ARRAY['DJEN_PUBLICATION'::text, 'DATAJUD_MOVEMENT_INDICATION'::text, 'HUMAN_DECLARED'::text])))"
+        },
+        "deadline_expectations_evidence_ref_check": {
+          "type": "CHECK",
+          "name": "deadline_expectations_evidence_ref_check",
+          "detail": "((evidence_ref IS NULL) OR ((char_length(evidence_ref) >= 1) AND (char_length(evidence_ref) <= 120)))"
+        },
+        "deadline_expectations_expected_marco_check": {
+          "type": "CHECK",
+          "name": "deadline_expectations_expected_marco_check",
+          "detail": "(expected_marco = ANY (ARRAY['INTIMACAO_SUBSEQUENTE'::text, 'DATA_DO_EVENTO'::text, 'NAO_DETERMINADO'::text]))"
+        },
+        "deadline_expectations_marco_event_kind_check": {
+          "type": "CHECK",
+          "name": "deadline_expectations_marco_event_kind_check",
+          "detail": "((marco_event_kind IS NULL) OR (marco_event_kind = ANY (ARRAY['INTIMACAO_POSTERIOR'::text, 'DATA_DO_EVENTO'::text])))"
+        },
+        "deadline_expectations_process_number_check": {
+          "type": "CHECK",
+          "name": "deadline_expectations_process_number_check",
+          "detail": "(process_number ~ '^[0-9]{1,25}$'::text)"
+        },
+        "deadline_expectations_status_check": {
+          "type": "CHECK",
+          "name": "deadline_expectations_status_check",
+          "detail": "(status = ANY (ARRAY['WAITING_EVENT'::text, 'EVENT_PROPOSED'::text, 'EVENT_CONFIRMED'::text, 'EXPIRED'::text, 'DISMISSED'::text]))"
+        },
+        "deadline_expectations_id_tenant_id_key": {
+          "type": "UNIQUE",
+          "name": "deadline_expectations_id_tenant_id_key",
+          "columnNames": [
+            "id",
+            "tenant_id"
+          ]
+        },
+        "deadline_expectations_pkey": {
+          "type": "PRIMARY KEY",
+          "name": "deadline_expectations_pkey",
+          "columnNames": [
+            "id"
+          ]
+        },
+        "deadline_expectations_tenant_id_deadline_id_key": {
+          "type": "UNIQUE",
+          "name": "deadline_expectations_tenant_id_deadline_id_key",
+          "columnNames": [
+            "tenant_id",
+            "deadline_id"
+          ]
+        },
+        "deadline_expectations_condition_confirmed_by_tenant_id_fkey": {
+          "type": "FOREIGN KEY",
+          "name": "deadline_expectations_condition_confirmed_by_tenant_id_fkey",
+          "columnNames": [
+            "condition_confirmed_by",
+            "tenant_id"
+          ],
+          "targetTableName": "users",
+          "targetColumnNames": [
+            "id",
+            "tenant_id"
+          ],
+          "updateConstraint": "NO_ACTION",
+          "deleteConstraint": "NO_ACTION"
+        },
+        "deadline_expectations_confirmed_by_tenant_id_fkey": {
+          "type": "FOREIGN KEY",
+          "name": "deadline_expectations_confirmed_by_tenant_id_fkey",
+          "columnNames": [
+            "confirmed_by",
+            "tenant_id"
+          ],
+          "targetTableName": "users",
+          "targetColumnNames": [
+            "id",
+            "tenant_id"
+          ],
+          "updateConstraint": "NO_ACTION",
+          "deleteConstraint": "NO_ACTION"
+        },
+        "deadline_expectations_deadline_id_tenant_id_fkey": {
+          "type": "FOREIGN KEY",
+          "name": "deadline_expectations_deadline_id_tenant_id_fkey",
+          "columnNames": [
+            "deadline_id",
+            "tenant_id"
+          ],
+          "targetTableName": "process_deadlines",
+          "targetColumnNames": [
+            "id",
+            "tenant_id"
+          ],
+          "updateConstraint": "NO_ACTION",
+          "deleteConstraint": "NO_ACTION"
+        },
+        "deadline_expectations_tenant_id_fkey": {
+          "type": "FOREIGN KEY",
+          "name": "deadline_expectations_tenant_id_fkey",
+          "columnNames": [
+            "tenant_id"
+          ],
+          "targetTableName": "tenants",
+          "targetColumnNames": [
+            "id"
+          ],
+          "updateConstraint": "NO_ACTION",
+          "deleteConstraint": "NO_ACTION"
+        }
+      }
+    },
+    "idempotency_keys": {
+      "name": "idempotency_keys",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "uuid",
+          "default": null,
+          "check": null,
+          "notNull": true,
+          "comment": null
+        },
+        "tenant_id": {
+          "name": "tenant_id",
+          "type": "uuid",
+          "default": null,
+          "check": null,
+          "notNull": true,
+          "comment": null
+        },
+        "key": {
+          "name": "key",
+          "type": "text",
+          "default": null,
+          "check": null,
+          "notNull": true,
+          "comment": null
+        },
+        "operation": {
+          "name": "operation",
+          "type": "text",
+          "default": null,
+          "check": null,
+          "notNull": true,
+          "comment": null
+        },
+        "request_hash": {
+          "name": "request_hash",
+          "type": "text",
+          "default": null,
+          "check": null,
+          "notNull": true,
+          "comment": null
+        },
+        "status": {
+          "name": "status",
+          "type": "text",
+          "default": null,
+          "check": null,
+          "notNull": true,
+          "comment": null
+        },
+        "response_status": {
+          "name": "response_status",
+          "type": "int4",
+          "default": null,
+          "check": null,
+          "notNull": false,
+          "comment": null
+        },
+        "response_body": {
+          "name": "response_body",
+          "type": "jsonb",
+          "default": null,
+          "check": null,
+          "notNull": false,
+          "comment": null
+        },
+        "created_at": {
+          "name": "created_at",
+          "type": "timestamptz",
+          "default": null,
+          "check": null,
+          "notNull": true,
+          "comment": null
+        },
+        "updated_at": {
+          "name": "updated_at",
+          "type": "timestamptz",
+          "default": null,
+          "check": null,
+          "notNull": true,
+          "comment": null
+        }
+      },
+      "comment": null,
+      "indexes": {},
+      "constraints": {
+        "idempotency_keys_status_check": {
+          "type": "CHECK",
+          "name": "idempotency_keys_status_check",
+          "detail": "(status = ANY (ARRAY['IN_PROGRESS'::text, 'COMPLETED'::text]))"
+        },
+        "idempotency_keys_pkey": {
+          "type": "PRIMARY KEY",
+          "name": "idempotency_keys_pkey",
+          "columnNames": [
+            "id"
+          ]
+        },
+        "idempotency_keys_tenant_id_operation_key_key": {
+          "type": "UNIQUE",
+          "name": "idempotency_keys_tenant_id_operation_key_key",
+          "columnNames": [
+            "tenant_id",
+            "operation",
+            "key"
+          ]
+        },
+        "idempotency_keys_tenant_id_fkey": {
+          "type": "FOREIGN KEY",
+          "name": "idempotency_keys_tenant_id_fkey",
+          "columnNames": [
+            "tenant_id"
+          ],
+          "targetTableName": "tenants",
+          "targetColumnNames": [
+            "id"
+          ],
+          "updateConstraint": "NO_ACTION",
+          "deleteConstraint": "NO_ACTION"
+        }
+      }
+    },
+    "identities": {
+      "name": "identities",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "uuid",
+          "default": null,
+          "check": null,
+          "notNull": true,
+          "comment": null
+        },
+        "email_normalized": {
+          "name": "email_normalized",
+          "type": "text",
+          "default": null,
+          "check": null,
+          "notNull": true,
+          "comment": null
+        },
+        "password_hash": {
+          "name": "password_hash",
+          "type": "text",
+          "default": null,
+          "check": null,
+          "notNull": true,
+          "comment": null
+        },
+        "email_verified_at": {
+          "name": "email_verified_at",
+          "type": "timestamptz",
+          "default": null,
+          "check": null,
+          "notNull": false,
+          "comment": null
+        },
+        "onboarding_required": {
+          "name": "onboarding_required",
+          "type": "bool",
+          "default": true,
+          "check": null,
+          "notNull": true,
+          "comment": null
+        },
+        "status": {
+          "name": "status",
+          "type": "text",
+          "default": null,
+          "check": null,
+          "notNull": true,
+          "comment": null
+        },
+        "failed_attempts": {
+          "name": "failed_attempts",
+          "type": "int4",
+          "default": null,
+          "check": null,
+          "notNull": true,
+          "comment": null
+        },
+        "locked_until": {
+          "name": "locked_until",
+          "type": "timestamptz",
+          "default": null,
+          "check": null,
+          "notNull": false,
+          "comment": null
+        },
+        "password_changed_at": {
+          "name": "password_changed_at",
+          "type": "timestamptz",
+          "default": null,
+          "check": null,
+          "notNull": true,
+          "comment": null
+        },
+        "created_at": {
+          "name": "created_at",
+          "type": "timestamptz",
+          "default": null,
+          "check": null,
+          "notNull": true,
+          "comment": null
+        }
+      },
+      "comment": null,
+      "indexes": {},
+      "constraints": {
+        "identities_email_normalized_check": {
+          "type": "CHECK",
+          "name": "identities_email_normalized_check",
+          "detail": "((email_normalized = lower(email_normalized)) AND ((char_length(email_normalized) >= 3) AND (char_length(email_normalized) <= 254)))"
+        },
+        "identities_status_check": {
+          "type": "CHECK",
+          "name": "identities_status_check",
+          "detail": "(status = ANY (ARRAY['ACTIVE'::text, 'SUSPENDED'::text]))"
+        },
+        "identities_email_normalized_key": {
+          "type": "UNIQUE",
+          "name": "identities_email_normalized_key",
+          "columnNames": [
+            "email_normalized"
+          ]
+        },
+        "identities_pkey": {
+          "type": "PRIMARY KEY",
+          "name": "identities_pkey",
+          "columnNames": [
+            "id"
+          ]
+        }
+      }
+    },
+    "memberships": {
+      "name": "memberships",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "uuid",
+          "default": null,
+          "check": null,
+          "notNull": true,
+          "comment": null
+        },
+        "tenant_id": {
+          "name": "tenant_id",
+          "type": "uuid",
+          "default": null,
+          "check": null,
+          "notNull": true,
+          "comment": null
+        },
+        "user_id": {
+          "name": "user_id",
+          "type": "uuid",
+          "default": null,
+          "check": null,
+          "notNull": true,
+          "comment": null
+        },
+        "profile_id": {
+          "name": "profile_id",
+          "type": "uuid",
+          "default": null,
+          "check": null,
+          "notNull": true,
+          "comment": null
+        }
+      },
+      "comment": null,
+      "indexes": {},
+      "constraints": {
+        "memberships_pkey": {
+          "type": "PRIMARY KEY",
+          "name": "memberships_pkey",
+          "columnNames": [
+            "id"
+          ]
+        },
+        "memberships_tenant_id_user_id_key": {
+          "type": "UNIQUE",
+          "name": "memberships_tenant_id_user_id_key",
+          "columnNames": [
+            "tenant_id",
+            "user_id"
+          ]
+        },
+        "memberships_profile_id_tenant_id_fkey": {
+          "type": "FOREIGN KEY",
+          "name": "memberships_profile_id_tenant_id_fkey",
+          "columnNames": [
+            "profile_id",
+            "tenant_id"
+          ],
+          "targetTableName": "access_profiles",
+          "targetColumnNames": [
+            "id",
+            "tenant_id"
+          ],
+          "updateConstraint": "NO_ACTION",
+          "deleteConstraint": "NO_ACTION"
+        },
+        "memberships_tenant_id_fkey": {
+          "type": "FOREIGN KEY",
+          "name": "memberships_tenant_id_fkey",
+          "columnNames": [
+            "tenant_id"
+          ],
+          "targetTableName": "tenants",
+          "targetColumnNames": [
+            "id"
+          ],
+          "updateConstraint": "NO_ACTION",
+          "deleteConstraint": "NO_ACTION"
+        },
+        "memberships_user_id_tenant_id_fkey": {
+          "type": "FOREIGN KEY",
+          "name": "memberships_user_id_tenant_id_fkey",
+          "columnNames": [
+            "user_id",
+            "tenant_id"
+          ],
+          "targetTableName": "users",
+          "targetColumnNames": [
+            "id",
+            "tenant_id"
+          ],
+          "updateConstraint": "NO_ACTION",
+          "deleteConstraint": "NO_ACTION"
+        }
+      }
+    },
+    "monitored_advocates": {
+      "name": "monitored_advocates",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "uuid",
+          "default": null,
+          "check": null,
+          "notNull": true,
+          "comment": null
+        },
+        "tenant_id": {
+          "name": "tenant_id",
+          "type": "uuid",
+          "default": null,
+          "check": null,
+          "notNull": true,
+          "comment": null
+        },
+        "uf": {
+          "name": "uf",
+          "type": "bpchar",
+          "default": null,
+          "check": null,
+          "notNull": true,
+          "comment": null
+        },
+        "identity_hmac": {
+          "name": "identity_hmac",
+          "type": "text",
+          "default": null,
+          "check": null,
+          "notNull": true,
+          "comment": null
+        },
+        "key_id": {
+          "name": "key_id",
+          "type": "text",
+          "default": null,
+          "check": null,
+          "notNull": true,
+          "comment": null
+        },
+        "canon_version": {
+          "name": "canon_version",
+          "type": "int2",
+          "default": 1,
+          "check": null,
+          "notNull": true,
+          "comment": null
+        },
+        "oab_hint": {
+          "name": "oab_hint",
+          "type": "text",
+          "default": null,
+          "check": null,
+          "notNull": true,
+          "comment": null
+        },
+        "status": {
+          "name": "status",
+          "type": "text",
+          "default": null,
+          "check": null,
+          "notNull": true,
+          "comment": null
+        },
+        "origin": {
+          "name": "origin",
+          "type": "text",
+          "default": null,
+          "check": null,
+          "notNull": true,
+          "comment": null
+        },
+        "created_by": {
+          "name": "created_by",
+          "type": "uuid",
+          "default": null,
+          "check": null,
+          "notNull": true,
+          "comment": null
+        },
+        "created_at": {
+          "name": "created_at",
+          "type": "timestamptz",
+          "default": null,
+          "check": null,
+          "notNull": true,
+          "comment": null
+        },
+        "deactivated_by": {
+          "name": "deactivated_by",
+          "type": "uuid",
+          "default": null,
+          "check": null,
+          "notNull": false,
+          "comment": null
+        },
+        "deactivated_at": {
+          "name": "deactivated_at",
+          "type": "timestamptz",
+          "default": null,
+          "check": null,
+          "notNull": false,
+          "comment": null
+        },
+        "deactivation_reason": {
+          "name": "deactivation_reason",
+          "type": "text",
+          "default": null,
+          "check": null,
+          "notNull": false,
+          "comment": null
+        },
+        "rekeyed_at": {
+          "name": "rekeyed_at",
+          "type": "timestamptz",
+          "default": null,
+          "check": null,
+          "notNull": false,
+          "comment": null
+        }
+      },
+      "comment": null,
+      "indexes": {
+        "monitored_advocates_active_uq": {
+          "name": "monitored_advocates_active_uq",
+          "unique": true,
+          "columns": [
+            "tenant_id",
+            "uf",
+            "identity_hmac"
+          ],
+          "type": "btree"
+        },
+        "monitored_advocates_tenant_idx": {
+          "name": "monitored_advocates_tenant_idx",
+          "unique": false,
+          "columns": [
+            "tenant_id",
+            "status"
+          ],
+          "type": "btree"
+        }
+      },
+      "constraints": {
+        "monitored_advocates_check": {
+          "type": "CHECK",
+          "name": "monitored_advocates_check",
+          "detail": "((status = 'INACTIVE'::text) = ((deactivated_at IS NOT NULL) AND (deactivated_by IS NOT NULL) AND (deactivation_reason IS NOT NULL)))"
+        },
+        "monitored_advocates_deactivation_reason_check": {
+          "type": "CHECK",
+          "name": "monitored_advocates_deactivation_reason_check",
+          "detail": "((deactivation_reason IS NULL) OR (deactivation_reason = ANY (ARRAY['SUBSTITUIDO'::text, 'CADASTRO_INCORRETO'::text, 'NAO_MONITORADO_MAIS'::text])))"
+        },
+        "monitored_advocates_identity_hmac_check": {
+          "type": "CHECK",
+          "name": "monitored_advocates_identity_hmac_check",
+          "detail": "(identity_hmac ~ '^[0-9a-f]{64}$'::text)"
+        },
+        "monitored_advocates_key_id_check": {
+          "type": "CHECK",
+          "name": "monitored_advocates_key_id_check",
+          "detail": "(key_id ~ '^[A-Za-z0-9_-]{1,32}$'::text)"
+        },
+        "monitored_advocates_oab_hint_check": {
+          "type": "CHECK",
+          "name": "monitored_advocates_oab_hint_check",
+          "detail": "((char_length(oab_hint) >= 1) AND (char_length(oab_hint) <= 3))"
+        },
+        "monitored_advocates_origin_check": {
+          "type": "CHECK",
+          "name": "monitored_advocates_origin_check",
+          "detail": "(origin = 'HUMAN'::text)"
+        },
+        "monitored_advocates_status_check": {
+          "type": "CHECK",
+          "name": "monitored_advocates_status_check",
+          "detail": "(status = ANY (ARRAY['ACTIVE'::text, 'INACTIVE'::text]))"
+        },
+        "monitored_advocates_uf_check": {
+          "type": "CHECK",
+          "name": "monitored_advocates_uf_check",
+          "detail": "(uf ~ '^[A-Z]{2}$'::text)"
+        },
+        "monitored_advocates_id_tenant_id_key": {
+          "type": "UNIQUE",
+          "name": "monitored_advocates_id_tenant_id_key",
+          "columnNames": [
+            "id",
+            "tenant_id"
+          ]
+        },
+        "monitored_advocates_pkey": {
+          "type": "PRIMARY KEY",
+          "name": "monitored_advocates_pkey",
+          "columnNames": [
+            "id"
+          ]
+        },
+        "monitored_advocates_created_by_tenant_id_fkey": {
+          "type": "FOREIGN KEY",
+          "name": "monitored_advocates_created_by_tenant_id_fkey",
+          "columnNames": [
+            "created_by",
+            "tenant_id"
+          ],
+          "targetTableName": "users",
+          "targetColumnNames": [
+            "id",
+            "tenant_id"
+          ],
+          "updateConstraint": "NO_ACTION",
+          "deleteConstraint": "NO_ACTION"
+        },
+        "monitored_advocates_deactivated_by_tenant_id_fkey": {
+          "type": "FOREIGN KEY",
+          "name": "monitored_advocates_deactivated_by_tenant_id_fkey",
+          "columnNames": [
+            "deactivated_by",
+            "tenant_id"
+          ],
+          "targetTableName": "users",
+          "targetColumnNames": [
+            "id",
+            "tenant_id"
+          ],
+          "updateConstraint": "NO_ACTION",
+          "deleteConstraint": "NO_ACTION"
+        },
+        "monitored_advocates_tenant_id_fkey": {
+          "type": "FOREIGN KEY",
+          "name": "monitored_advocates_tenant_id_fkey",
+          "columnNames": [
+            "tenant_id"
+          ],
+          "targetTableName": "tenants",
+          "targetColumnNames": [
+            "id"
+          ],
+          "updateConstraint": "NO_ACTION",
+          "deleteConstraint": "NO_ACTION"
+        }
+      }
+    },
+    "oab_claims": {
+      "name": "oab_claims",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "uuid",
+          "default": null,
+          "check": null,
+          "notNull": true,
+          "comment": null
+        },
+        "identity_id": {
+          "name": "identity_id",
+          "type": "uuid",
+          "default": null,
+          "check": null,
+          "notNull": true,
+          "comment": null
+        },
+        "tenant_id": {
+          "name": "tenant_id",
+          "type": "uuid",
+          "default": null,
+          "check": null,
+          "notNull": true,
+          "comment": null
+        },
+        "user_id": {
+          "name": "user_id",
+          "type": "uuid",
+          "default": null,
+          "check": null,
+          "notNull": true,
+          "comment": null
+        },
+        "uf": {
+          "name": "uf",
+          "type": "bpchar",
+          "default": null,
+          "check": null,
+          "notNull": true,
+          "comment": null
+        },
+        "global_hmac": {
+          "name": "global_hmac",
+          "type": "text",
+          "default": null,
+          "check": null,
+          "notNull": true,
+          "comment": null
+        },
+        "key_id": {
+          "name": "key_id",
+          "type": "text",
+          "default": null,
+          "check": null,
+          "notNull": true,
+          "comment": null
+        },
+        "oab_hint": {
+          "name": "oab_hint",
+          "type": "text",
+          "default": null,
+          "check": null,
+          "notNull": true,
+          "comment": null
+        },
+        "oab_ciphertext": {
+          "name": "oab_ciphertext",
+          "type": "text",
+          "default": null,
+          "check": null,
+          "notNull": false,
+          "comment": null
+        },
+        "reference_name": {
+          "name": "reference_name",
+          "type": "text",
+          "default": null,
+          "check": null,
+          "notNull": false,
+          "comment": null
+        },
+        "name_source": {
+          "name": "name_source",
+          "type": "text",
+          "default": null,
+          "check": null,
+          "notNull": true,
+          "comment": null
+        },
+        "status": {
+          "name": "status",
+          "type": "text",
+          "default": null,
+          "check": null,
+          "notNull": true,
+          "comment": null
+        },
+        "decided_at": {
+          "name": "decided_at",
+          "type": "timestamptz",
+          "default": null,
+          "check": null,
+          "notNull": false,
+          "comment": null
+        },
+        "created_at": {
+          "name": "created_at",
+          "type": "timestamptz",
+          "default": null,
+          "check": null,
+          "notNull": true,
+          "comment": null
+        }
+      },
+      "comment": null,
+      "indexes": {
+        "oab_claims_open_identity_uq": {
+          "name": "oab_claims_open_identity_uq",
+          "unique": true,
+          "columns": [
+            "identity_id"
+          ],
+          "type": "btree"
+        },
+        "oab_claims_pending_idx": {
+          "name": "oab_claims_pending_idx",
+          "unique": false,
+          "columns": [
+            "created_at"
+          ],
+          "type": "btree"
+        },
+        "oab_claims_verified_uq": {
+          "name": "oab_claims_verified_uq",
+          "unique": true,
+          "columns": [
+            "uf",
+            "global_hmac"
+          ],
+          "type": "btree"
+        }
+      },
+      "constraints": {
+        "oab_claims_global_hmac_check": {
+          "type": "CHECK",
+          "name": "oab_claims_global_hmac_check",
+          "detail": "(global_hmac ~ '^[0-9a-f]{64}$'::text)"
+        },
+        "oab_claims_key_id_check": {
+          "type": "CHECK",
+          "name": "oab_claims_key_id_check",
+          "detail": "(key_id ~ '^[A-Za-z0-9_-]{1,32}$'::text)"
+        },
+        "oab_claims_name_source_check": {
+          "type": "CHECK",
+          "name": "oab_claims_name_source_check",
+          "detail": "(name_source = ANY (ARRAY['DJEN_REFERENCE'::text, 'NONE'::text, 'CNA_OFFICIAL'::text]))"
+        },
+        "oab_claims_oab_hint_check": {
+          "type": "CHECK",
+          "name": "oab_claims_oab_hint_check",
+          "detail": "((char_length(oab_hint) >= 1) AND (char_length(oab_hint) <= 3))"
+        },
+        "oab_claims_status_check": {
+          "type": "CHECK",
+          "name": "oab_claims_status_check",
+          "detail": "(status = ANY (ARRAY['PENDING_IDENTITY_VERIFICATION'::text, 'VERIFIED'::text, 'REJECTED'::text, 'REVOKED'::text]))"
+        },
+        "oab_claims_uf_check": {
+          "type": "CHECK",
+          "name": "oab_claims_uf_check",
+          "detail": "(uf ~ '^[A-Z]{2}$'::text)"
+        },
+        "oab_claims_pkey": {
+          "type": "PRIMARY KEY",
+          "name": "oab_claims_pkey",
+          "columnNames": [
+            "id"
+          ]
+        },
+        "oab_claims_identity_id_fkey": {
+          "type": "FOREIGN KEY",
+          "name": "oab_claims_identity_id_fkey",
+          "columnNames": [
+            "identity_id"
+          ],
+          "targetTableName": "identities",
+          "targetColumnNames": [
+            "id"
+          ],
+          "updateConstraint": "NO_ACTION",
+          "deleteConstraint": "NO_ACTION"
+        },
+        "oab_claims_tenant_id_fkey": {
+          "type": "FOREIGN KEY",
+          "name": "oab_claims_tenant_id_fkey",
+          "columnNames": [
+            "tenant_id"
+          ],
+          "targetTableName": "tenants",
+          "targetColumnNames": [
+            "id"
+          ],
+          "updateConstraint": "NO_ACTION",
+          "deleteConstraint": "NO_ACTION"
+        },
+        "oab_claims_user_id_tenant_id_fkey": {
+          "type": "FOREIGN KEY",
+          "name": "oab_claims_user_id_tenant_id_fkey",
+          "columnNames": [
+            "user_id",
+            "tenant_id"
+          ],
+          "targetTableName": "users",
+          "targetColumnNames": [
+            "id",
+            "tenant_id"
+          ],
+          "updateConstraint": "NO_ACTION",
+          "deleteConstraint": "NO_ACTION"
+        }
+      }
+    },
+    "oab_declarations": {
+      "name": "oab_declarations",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "uuid",
+          "default": null,
+          "check": null,
+          "notNull": true,
+          "comment": null
+        },
+        "claim_id": {
+          "name": "claim_id",
+          "type": "uuid",
+          "default": null,
+          "check": null,
+          "notNull": true,
+          "comment": null
+        },
+        "text_version": {
+          "name": "text_version",
+          "type": "text",
+          "default": null,
+          "check": null,
+          "notNull": true,
+          "comment": null
+        },
+        "text_sha256": {
+          "name": "text_sha256",
+          "type": "text",
+          "default": null,
+          "check": null,
+          "notNull": true,
+          "comment": null
+        },
+        "declared_at": {
+          "name": "declared_at",
+          "type": "timestamptz",
+          "default": null,
+          "check": null,
+          "notNull": true,
+          "comment": null
+        },
+        "proves_ownership": {
+          "name": "proves_ownership",
+          "type": "bool",
+          "default": null,
+          "check": null,
+          "notNull": true,
+          "comment": null
+        }
+      },
+      "comment": null,
+      "indexes": {},
+      "constraints": {
+        "oab_declarations_proves_ownership_check": {
+          "type": "CHECK",
+          "name": "oab_declarations_proves_ownership_check",
+          "detail": "(proves_ownership = false)"
+        },
+        "oab_declarations_text_sha256_check": {
+          "type": "CHECK",
+          "name": "oab_declarations_text_sha256_check",
+          "detail": "(text_sha256 ~ '^[0-9a-f]{64}$'::text)"
+        },
+        "oab_declarations_pkey": {
+          "type": "PRIMARY KEY",
+          "name": "oab_declarations_pkey",
+          "columnNames": [
+            "id"
+          ]
+        },
+        "oab_declarations_claim_id_fkey": {
+          "type": "FOREIGN KEY",
+          "name": "oab_declarations_claim_id_fkey",
+          "columnNames": [
+            "claim_id"
+          ],
+          "targetTableName": "oab_claims",
+          "targetColumnNames": [
+            "id"
+          ],
+          "updateConstraint": "NO_ACTION",
+          "deleteConstraint": "NO_ACTION"
+        }
+      }
+    },
+    "oab_verification_events": {
+      "name": "oab_verification_events",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "uuid",
+          "default": null,
+          "check": null,
+          "notNull": true,
+          "comment": null
+        },
+        "claim_id": {
+          "name": "claim_id",
+          "type": "uuid",
+          "default": null,
+          "check": null,
+          "notNull": true,
+          "comment": null
+        },
+        "actor_identity_id": {
+          "name": "actor_identity_id",
+          "type": "uuid",
+          "default": null,
+          "check": null,
+          "notNull": false,
+          "comment": null
+        },
+        "action": {
+          "name": "action",
+          "type": "text",
+          "default": null,
+          "check": null,
+          "notNull": true,
+          "comment": null
+        },
+        "evidence_ids": {
+          "name": "evidence_ids",
+          "type": "uuid",
+          "default": null,
+          "check": null,
+          "notNull": true,
+          "comment": null
+        },
+        "justification": {
+          "name": "justification",
+          "type": "text",
+          "default": null,
+          "check": null,
+          "notNull": false,
+          "comment": null
+        },
+        "before_status": {
+          "name": "before_status",
+          "type": "text",
+          "default": null,
+          "check": null,
+          "notNull": false,
+          "comment": null
+        },
+        "after_status": {
+          "name": "after_status",
+          "type": "text",
+          "default": null,
+          "check": null,
+          "notNull": false,
+          "comment": null
+        },
+        "created_at": {
+          "name": "created_at",
+          "type": "timestamptz",
+          "default": null,
+          "check": null,
+          "notNull": true,
+          "comment": null
+        }
+      },
+      "comment": null,
+      "indexes": {},
+      "constraints": {
+        "oab_verification_events_pkey": {
+          "type": "PRIMARY KEY",
+          "name": "oab_verification_events_pkey",
+          "columnNames": [
+            "id"
+          ]
+        },
+        "oab_verification_events_actor_identity_id_fkey": {
+          "type": "FOREIGN KEY",
+          "name": "oab_verification_events_actor_identity_id_fkey",
+          "columnNames": [
+            "actor_identity_id"
+          ],
+          "targetTableName": "identities",
+          "targetColumnNames": [
+            "id"
+          ],
+          "updateConstraint": "NO_ACTION",
+          "deleteConstraint": "NO_ACTION"
+        },
+        "oab_verification_events_claim_id_fkey": {
+          "type": "FOREIGN KEY",
+          "name": "oab_verification_events_claim_id_fkey",
+          "columnNames": [
+            "claim_id"
+          ],
+          "targetTableName": "oab_claims",
+          "targetColumnNames": [
+            "id"
+          ],
+          "updateConstraint": "NO_ACTION",
+          "deleteConstraint": "NO_ACTION"
+        }
+      }
+    },
+    "oab_verification_evidence": {
+      "name": "oab_verification_evidence",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "uuid",
+          "default": null,
+          "check": null,
+          "notNull": true,
+          "comment": null
+        },
+        "claim_id": {
+          "name": "claim_id",
+          "type": "uuid",
+          "default": null,
+          "check": null,
+          "notNull": true,
+          "comment": null
+        },
+        "kind": {
+          "name": "kind",
+          "type": "text",
+          "default": null,
+          "check": null,
+          "notNull": true,
+          "comment": null
+        },
+        "recorded_by": {
+          "name": "recorded_by",
+          "type": "uuid",
+          "default": null,
+          "check": null,
+          "notNull": false,
+          "comment": null
+        },
+        "recorded_at": {
+          "name": "recorded_at",
+          "type": "timestamptz",
+          "default": null,
+          "check": null,
+          "notNull": true,
+          "comment": null
+        },
+        "payload": {
+          "name": "payload",
+          "type": "jsonb",
+          "default": null,
+          "check": null,
+          "notNull": true,
+          "comment": null
+        },
+        "content_sha256": {
+          "name": "content_sha256",
+          "type": "text",
+          "default": null,
+          "check": null,
+          "notNull": true,
+          "comment": null
+        }
+      },
+      "comment": null,
+      "indexes": {
+        "oab_evidence_claim_idx": {
+          "name": "oab_evidence_claim_idx",
+          "unique": false,
+          "columns": [
+            "claim_id"
+          ],
+          "type": "btree"
+        }
+      },
+      "constraints": {
+        "oab_verification_evidence_content_sha256_check": {
+          "type": "CHECK",
+          "name": "oab_verification_evidence_content_sha256_check",
+          "detail": "(content_sha256 ~ '^[0-9a-f]{64}$'::text)"
+        },
+        "oab_verification_evidence_kind_check": {
+          "type": "CHECK",
+          "name": "oab_verification_evidence_kind_check",
+          "detail": "(kind = ANY (ARRAY['REVIEWER_OFFICIAL_CONSULT'::text, 'OFFICIAL_REGISTRY_MATCH'::text, 'ICP_BRASIL_SIGNATURE'::text]))"
+        },
+        "oab_verification_evidence_pkey": {
+          "type": "PRIMARY KEY",
+          "name": "oab_verification_evidence_pkey",
+          "columnNames": [
+            "id"
+          ]
+        },
+        "oab_verification_evidence_claim_id_fkey": {
+          "type": "FOREIGN KEY",
+          "name": "oab_verification_evidence_claim_id_fkey",
+          "columnNames": [
+            "claim_id"
+          ],
+          "targetTableName": "oab_claims",
+          "targetColumnNames": [
+            "id"
+          ],
+          "updateConstraint": "NO_ACTION",
+          "deleteConstraint": "NO_ACTION"
+        },
+        "oab_verification_evidence_recorded_by_fkey": {
+          "type": "FOREIGN KEY",
+          "name": "oab_verification_evidence_recorded_by_fkey",
+          "columnNames": [
+            "recorded_by"
+          ],
+          "targetTableName": "identities",
+          "targetColumnNames": [
+            "id"
+          ],
+          "updateConstraint": "NO_ACTION",
+          "deleteConstraint": "NO_ACTION"
+        }
+      }
+    },
+    "outbox_effects": {
+      "name": "outbox_effects",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "uuid",
+          "default": null,
+          "check": null,
+          "notNull": true,
+          "comment": null
+        },
+        "outbox_id": {
+          "name": "outbox_id",
+          "type": "uuid",
+          "default": null,
+          "check": null,
+          "notNull": true,
+          "comment": null
+        },
+        "tenant_id": {
+          "name": "tenant_id",
+          "type": "uuid",
+          "default": null,
+          "check": null,
+          "notNull": true,
+          "comment": null
+        },
+        "effect_key": {
+          "name": "effect_key",
+          "type": "text",
+          "default": null,
+          "check": null,
+          "notNull": true,
+          "comment": null
+        },
+        "created_at": {
+          "name": "created_at",
+          "type": "timestamptz",
+          "default": null,
+          "check": null,
+          "notNull": true,
+          "comment": null
+        }
+      },
+      "comment": null,
+      "indexes": {
+        "outbox_effects_tenant_idx": {
+          "name": "outbox_effects_tenant_idx",
+          "unique": false,
+          "columns": [
+            "tenant_id",
+            "created_at"
+          ],
+          "type": "btree"
+        }
+      },
+      "constraints": {
+        "outbox_effects_outbox_id_key": {
+          "type": "UNIQUE",
+          "name": "outbox_effects_outbox_id_key",
+          "columnNames": [
+            "outbox_id"
+          ]
+        },
+        "outbox_effects_pkey": {
+          "type": "PRIMARY KEY",
+          "name": "outbox_effects_pkey",
+          "columnNames": [
+            "id"
+          ]
+        },
+        "outbox_effects_outbox_id_fkey": {
+          "type": "FOREIGN KEY",
+          "name": "outbox_effects_outbox_id_fkey",
+          "columnNames": [
+            "outbox_id"
+          ],
+          "targetTableName": "outbox_events",
+          "targetColumnNames": [
+            "id"
+          ],
+          "updateConstraint": "NO_ACTION",
+          "deleteConstraint": "NO_ACTION"
+        },
+        "outbox_effects_tenant_id_fkey": {
+          "type": "FOREIGN KEY",
+          "name": "outbox_effects_tenant_id_fkey",
+          "columnNames": [
+            "tenant_id"
+          ],
+          "targetTableName": "tenants",
+          "targetColumnNames": [
+            "id"
+          ],
+          "updateConstraint": "NO_ACTION",
+          "deleteConstraint": "NO_ACTION"
+        }
+      }
+    },
+    "platform_reviewers": {
+      "name": "platform_reviewers",
+      "columns": {
+        "identity_id": {
+          "name": "identity_id",
+          "type": "uuid",
+          "default": null,
+          "check": null,
+          "notNull": true,
+          "comment": null
+        },
+        "active": {
+          "name": "active",
+          "type": "bool",
+          "default": true,
+          "check": null,
+          "notNull": true,
+          "comment": null
+        },
+        "granted_by": {
+          "name": "granted_by",
+          "type": "text",
+          "default": null,
+          "check": null,
+          "notNull": true,
+          "comment": null
+        },
+        "granted_at": {
+          "name": "granted_at",
+          "type": "timestamptz",
+          "default": null,
+          "check": null,
+          "notNull": true,
+          "comment": null
+        }
+      },
+      "comment": null,
+      "indexes": {},
+      "constraints": {
+        "platform_reviewers_pkey": {
+          "type": "PRIMARY KEY",
+          "name": "platform_reviewers_pkey",
+          "columnNames": [
+            "identity_id"
+          ]
+        },
+        "platform_reviewers_identity_id_fkey": {
+          "type": "FOREIGN KEY",
+          "name": "platform_reviewers_identity_id_fkey",
+          "columnNames": [
+            "identity_id"
+          ],
+          "targetTableName": "identities",
+          "targetColumnNames": [
+            "id"
+          ],
+          "updateConstraint": "NO_ACTION",
+          "deleteConstraint": "NO_ACTION"
+        }
+      }
+    },
+    "process_deadline_revisions": {
+      "name": "process_deadline_revisions",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "uuid",
+          "default": null,
+          "check": null,
+          "notNull": true,
+          "comment": null
+        },
+        "tenant_id": {
+          "name": "tenant_id",
+          "type": "uuid",
+          "default": null,
+          "check": null,
+          "notNull": true,
+          "comment": null
+        },
+        "deadline_id": {
+          "name": "deadline_id",
+          "type": "uuid",
+          "default": null,
+          "check": null,
+          "notNull": true,
+          "comment": null
+        },
+        "revision_no": {
+          "name": "revision_no",
+          "type": "int4",
+          "default": null,
+          "check": null,
+          "notNull": true,
+          "comment": null
+        },
+        "action": {
+          "name": "action",
+          "type": "text",
+          "default": null,
+          "check": null,
+          "notNull": true,
+          "comment": null
+        },
+        "actor_kind": {
+          "name": "actor_kind",
+          "type": "text",
+          "default": null,
+          "check": null,
+          "notNull": true,
+          "comment": null
+        },
+        "actor_user_id": {
+          "name": "actor_user_id",
+          "type": "uuid",
+          "default": null,
+          "check": null,
+          "notNull": false,
+          "comment": null
+        },
+        "from_status": {
+          "name": "from_status",
+          "type": "text",
+          "default": null,
+          "check": null,
+          "notNull": false,
+          "comment": null
+        },
+        "to_status": {
+          "name": "to_status",
+          "type": "text",
+          "default": null,
+          "check": null,
+          "notNull": true,
+          "comment": null
+        },
+        "due_date": {
+          "name": "due_date",
+          "type": "date",
+          "default": null,
+          "check": null,
+          "notNull": false,
+          "comment": null
+        },
+        "previous_due_date": {
+          "name": "previous_due_date",
+          "type": "date",
+          "default": null,
+          "check": null,
+          "notNull": false,
+          "comment": null
+        },
+        "justification": {
+          "name": "justification",
+          "type": "text",
+          "default": null,
+          "check": null,
+          "notNull": false,
+          "comment": "Texto livre do advogado. Retencao e eliminacao pendentes de decisao (LGPD). Nunca vai para auditoria nem logs."
+        },
+        "calc_version": {
+          "name": "calc_version",
+          "type": "text",
+          "default": null,
+          "check": null,
+          "notNull": false,
+          "comment": null
+        },
+        "calendar_version": {
+          "name": "calendar_version",
+          "type": "text",
+          "default": null,
+          "check": null,
+          "notNull": false,
+          "comment": null
+        },
+        "created_at": {
+          "name": "created_at",
+          "type": "timestamptz",
+          "default": null,
+          "check": null,
+          "notNull": true,
+          "comment": null
+        }
+      },
+      "comment": null,
+      "indexes": {},
+      "constraints": {
+        "process_deadline_revisions_action_check": {
+          "type": "CHECK",
+          "name": "process_deadline_revisions_action_check",
+          "detail": "(action = ANY (ARRAY['SUGGESTED'::text, 'RECALCULATED'::text, 'FLAGGED_FOR_REVIEW'::text, 'CONFIRMED'::text, 'CORRECTED'::text, 'MANUAL_REGISTERED'::text, 'DISMISSED'::text, 'CANCELLED'::text]))"
+        },
+        "process_deadline_revisions_actor_kind_check": {
+          "type": "CHECK",
+          "name": "process_deadline_revisions_actor_kind_check",
+          "detail": "(actor_kind = ANY (ARRAY['HUMAN'::text, 'SYSTEM'::text]))"
+        },
+        "process_deadline_revisions_check": {
+          "type": "CHECK",
+          "name": "process_deadline_revisions_check",
+          "detail": "((actor_kind = 'SYSTEM'::text) OR (actor_user_id IS NOT NULL))"
+        },
+        "process_deadline_revisions_justification_check": {
+          "type": "CHECK",
+          "name": "process_deadline_revisions_justification_check",
+          "detail": "((justification IS NULL) OR (char_length(justification) <= 2000))"
+        },
+        "process_deadline_revisions_revision_no_check": {
+          "type": "CHECK",
+          "name": "process_deadline_revisions_revision_no_check",
+          "detail": "(revision_no >= 1)"
+        },
+        "process_deadline_revisions_deadline_id_revision_no_key": {
+          "type": "UNIQUE",
+          "name": "process_deadline_revisions_deadline_id_revision_no_key",
+          "columnNames": [
+            "deadline_id",
+            "revision_no"
+          ]
+        },
+        "process_deadline_revisions_pkey": {
+          "type": "PRIMARY KEY",
+          "name": "process_deadline_revisions_pkey",
+          "columnNames": [
+            "id"
+          ]
+        },
+        "process_deadline_revisions_actor_user_id_tenant_id_fkey": {
+          "type": "FOREIGN KEY",
+          "name": "process_deadline_revisions_actor_user_id_tenant_id_fkey",
+          "columnNames": [
+            "actor_user_id",
+            "tenant_id"
+          ],
+          "targetTableName": "users",
+          "targetColumnNames": [
+            "id",
+            "tenant_id"
+          ],
+          "updateConstraint": "NO_ACTION",
+          "deleteConstraint": "NO_ACTION"
+        },
+        "process_deadline_revisions_deadline_id_tenant_id_fkey": {
+          "type": "FOREIGN KEY",
+          "name": "process_deadline_revisions_deadline_id_tenant_id_fkey",
+          "columnNames": [
+            "deadline_id",
+            "tenant_id"
+          ],
+          "targetTableName": "process_deadlines",
+          "targetColumnNames": [
+            "id",
+            "tenant_id"
+          ],
+          "updateConstraint": "NO_ACTION",
+          "deleteConstraint": "NO_ACTION"
+        },
+        "process_deadline_revisions_tenant_id_fkey": {
+          "type": "FOREIGN KEY",
+          "name": "process_deadline_revisions_tenant_id_fkey",
+          "columnNames": [
+            "tenant_id"
+          ],
+          "targetTableName": "tenants",
+          "targetColumnNames": [
+            "id"
+          ],
+          "updateConstraint": "NO_ACTION",
+          "deleteConstraint": "NO_ACTION"
+        }
+      }
+    },
+    "process_deadlines": {
+      "name": "process_deadlines",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "uuid",
+          "default": null,
+          "check": null,
+          "notNull": true,
+          "comment": null
+        },
+        "tenant_id": {
+          "name": "tenant_id",
+          "type": "uuid",
+          "default": null,
+          "check": null,
+          "notNull": true,
+          "comment": null
+        },
+        "publication_ref": {
+          "name": "publication_ref",
+          "type": "text",
+          "default": null,
+          "check": null,
+          "notNull": true,
+          "comment": null
+        },
+        "process_number": {
+          "name": "process_number",
+          "type": "text",
+          "default": null,
+          "check": null,
+          "notNull": true,
+          "comment": null
+        },
+        "rule_id": {
+          "name": "rule_id",
+          "type": "text",
+          "default": null,
+          "check": null,
+          "notNull": true,
+          "comment": null
+        },
+        "origin": {
+          "name": "origin",
+          "type": "text",
+          "default": null,
+          "check": null,
+          "notNull": true,
+          "comment": null
+        },
+        "candidate_status": {
+          "name": "candidate_status",
+          "type": "text",
+          "default": null,
+          "check": null,
+          "notNull": false,
+          "comment": null
+        },
+        "status": {
+          "name": "status",
+          "type": "text",
+          "default": null,
+          "check": null,
+          "notNull": true,
+          "comment": null
+        },
+        "availability_date": {
+          "name": "availability_date",
+          "type": "date",
+          "default": null,
+          "check": null,
+          "notNull": false,
+          "comment": null
+        },
+        "communication_type": {
+          "name": "communication_type",
+          "type": "text",
+          "default": null,
+          "check": null,
+          "notNull": false,
+          "comment": null
+        },
+        "text_sha256": {
+          "name": "text_sha256",
+          "type": "text",
+          "default": null,
+          "check": null,
+          "notNull": false,
+          "comment": null
+        },
+        "extractor_version": {
+          "name": "extractor_version",
+          "type": "text",
+          "default": null,
+          "check": null,
+          "notNull": false,
+          "comment": null
+        },
+        "review_reasons": {
+          "name": "review_reasons",
+          "type": "text",
+          "default": null,
+          "check": null,
+          "notNull": true,
+          "comment": null
+        },
+        "calc_validation_status": {
+          "name": "calc_validation_status",
+          "type": "text",
+          "default": null,
+          "check": null,
+          "notNull": false,
+          "comment": null
+        },
+        "suggested_due_date": {
+          "name": "suggested_due_date",
+          "type": "date",
+          "default": null,
+          "check": null,
+          "notNull": false,
+          "comment": null
+        },
+        "calc": {
+          "name": "calc",
+          "type": "jsonb",
+          "default": null,
+          "check": null,
+          "notNull": false,
+          "comment": null
+        },
+        "calc_version": {
+          "name": "calc_version",
+          "type": "text",
+          "default": null,
+          "check": null,
+          "notNull": false,
+          "comment": null
+        },
+        "calendar_version": {
+          "name": "calendar_version",
+          "type": "text",
+          "default": null,
+          "check": null,
+          "notNull": false,
+          "comment": null
+        },
+        "due_date": {
+          "name": "due_date",
+          "type": "date",
+          "default": null,
+          "check": null,
+          "notNull": false,
+          "comment": null
+        },
+        "due_date_source": {
+          "name": "due_date_source",
+          "type": "text",
+          "default": null,
+          "check": null,
+          "notNull": false,
+          "comment": null
+        },
+        "decided_by": {
+          "name": "decided_by",
+          "type": "uuid",
+          "default": null,
+          "check": null,
+          "notNull": false,
+          "comment": null
+        },
+        "decided_at": {
+          "name": "decided_at",
+          "type": "timestamptz",
+          "default": null,
+          "check": null,
+          "notNull": false,
+          "comment": null
+        },
+        "decision_basis": {
+          "name": "decision_basis",
+          "type": "text",
+          "default": null,
+          "check": null,
+          "notNull": false,
+          "comment": "Texto livre do advogado. Retencao e eliminacao pendentes de decisao (LGPD). Nunca vai para auditoria nem logs."
+        },
+        "needs_review": {
+          "name": "needs_review",
+          "type": "bool",
+          "default": null,
+          "check": null,
+          "notNull": true,
+          "comment": null
+        },
+        "needs_review_reason": {
+          "name": "needs_review_reason",
+          "type": "text",
+          "default": null,
+          "check": null,
+          "notNull": false,
+          "comment": null
+        },
+        "created_at": {
+          "name": "created_at",
+          "type": "timestamptz",
+          "default": null,
+          "check": null,
+          "notNull": true,
+          "comment": null
+        },
+        "updated_at": {
+          "name": "updated_at",
+          "type": "timestamptz",
+          "default": null,
+          "check": null,
+          "notNull": true,
+          "comment": null
+        },
+        "act_kind": {
+          "name": "act_kind",
+          "type": "text",
+          "default": null,
+          "check": null,
+          "notNull": false,
+          "comment": null
+        },
+        "recipient_class": {
+          "name": "recipient_class",
+          "type": "text",
+          "default": null,
+          "check": null,
+          "notNull": false,
+          "comment": null
+        },
+        "recipient_evidence": {
+          "name": "recipient_evidence",
+          "type": "jsonb",
+          "default": null,
+          "check": null,
+          "notNull": false,
+          "comment": "Somente enums e booleanos; nunca nomes, OAB ou teor."
+        },
+        "rule_catalog_version": {
+          "name": "rule_catalog_version",
+          "type": "text",
+          "default": null,
+          "check": null,
+          "notNull": false,
+          "comment": null
+        },
+        "notices": {
+          "name": "notices",
+          "type": "jsonb",
+          "default": null,
+          "check": null,
+          "notNull": false,
+          "comment": null
+        }
+      },
+      "comment": null,
+      "indexes": {
+        "process_deadlines_due_idx": {
+          "name": "process_deadlines_due_idx",
+          "unique": false,
+          "columns": [
+            "tenant_id",
+            "status"
+          ],
+          "type": "btree"
+        },
+        "process_deadlines_process_idx": {
+          "name": "process_deadlines_process_idx",
+          "unique": false,
+          "columns": [
+            "tenant_id",
+            "process_number"
+          ],
+          "type": "btree"
+        }
+      },
+      "constraints": {
+        "process_deadlines_calc_validation_status_check": {
+          "type": "CHECK",
+          "name": "process_deadlines_calc_validation_status_check",
+          "detail": "(calc_validation_status = ANY (ARRAY['SUGGESTED'::text, 'REQUIRES_REVIEW'::text, 'UNSUPPORTED_RULE'::text, 'CALENDAR_GAP'::text]))"
+        },
+        "process_deadlines_candidate_status_check": {
+          "type": "CHECK",
+          "name": "process_deadlines_candidate_status_check",
+          "detail": "(candidate_status = ANY (ARRAY['POTENTIAL'::text, 'EXPLICIT_DURATION'::text, 'REQUIRES_REVIEW'::text, 'UNSUPPORTED_RULE'::text]))"
+        },
+        "process_deadlines_check": {
+          "type": "CHECK",
+          "name": "process_deadlines_check",
+          "detail": "((status <> ALL (ARRAY['CONFIRMED'::text, 'CORRECTED'::text])) OR ((due_date IS NOT NULL) AND (due_date_source IS NOT NULL) AND (decided_by IS NOT NULL) AND (decided_at IS NOT NULL) AND (decision_basis IS NOT NULL)))"
+        },
+        "process_deadlines_check1": {
+          "type": "CHECK",
+          "name": "process_deadlines_check1",
+          "detail": "((status <> 'CONFIRMED'::text) OR ((due_date_source = 'SYSTEM_CALCULATED'::text) AND (calc_validation_status = 'SUGGESTED'::text) AND (due_date = suggested_due_date)))"
+        },
+        "process_deadlines_check2": {
+          "type": "CHECK",
+          "name": "process_deadlines_check2",
+          "detail": "((status <> 'CORRECTED'::text) OR (due_date_source = 'HUMAN_MANUAL'::text))"
+        },
+        "process_deadlines_check3": {
+          "type": "CHECK",
+          "name": "process_deadlines_check3",
+          "detail": "((origin <> 'HUMAN_MANUAL'::text) OR (candidate_status IS NULL))"
+        },
+        "process_deadlines_communication_type_check": {
+          "type": "CHECK",
+          "name": "process_deadlines_communication_type_check",
+          "detail": "((communication_type IS NULL) OR (char_length(communication_type) <= 80))"
+        },
+        "process_deadlines_decision_basis_check": {
+          "type": "CHECK",
+          "name": "process_deadlines_decision_basis_check",
+          "detail": "((decision_basis IS NULL) OR ((char_length(decision_basis) >= 10) AND (char_length(decision_basis) <= 2000)))"
+        },
+        "process_deadlines_due_date_source_check": {
+          "type": "CHECK",
+          "name": "process_deadlines_due_date_source_check",
+          "detail": "(due_date_source = ANY (ARRAY['SYSTEM_CALCULATED'::text, 'HUMAN_MANUAL'::text]))"
+        },
+        "process_deadlines_origin_check": {
+          "type": "CHECK",
+          "name": "process_deadlines_origin_check",
+          "detail": "(origin = ANY (ARRAY['EXTRACTED'::text, 'HUMAN_MANUAL'::text]))"
+        },
+        "process_deadlines_process_number_check": {
+          "type": "CHECK",
+          "name": "process_deadlines_process_number_check",
+          "detail": "(process_number ~ '^[0-9]{1,25}$'::text)"
+        },
+        "process_deadlines_publication_ref_check": {
+          "type": "CHECK",
+          "name": "process_deadlines_publication_ref_check",
+          "detail": "((char_length(publication_ref) >= 1) AND (char_length(publication_ref) <= 64))"
+        },
+        "process_deadlines_recipient_class_check": {
+          "type": "CHECK",
+          "name": "process_deadlines_recipient_class_check",
+          "detail": "((recipient_class IS NULL) OR (recipient_class = ANY (ARRAY['CONFIRMED'::text, 'PROBABLE'::text, 'UNIDENTIFIED'::text, 'THIRD_PARTY'::text, 'CONFLICTING'::text])))"
+        },
+        "process_deadlines_rule_id_check": {
+          "type": "CHECK",
+          "name": "process_deadlines_rule_id_check",
+          "detail": "((char_length(rule_id) >= 1) AND (char_length(rule_id) <= 80))"
+        },
+        "process_deadlines_status_check": {
+          "type": "CHECK",
+          "name": "process_deadlines_status_check",
+          "detail": "(status = ANY (ARRAY['SUGGESTED'::text, 'PENDING_REVIEW'::text, 'CONFIRMED'::text, 'CORRECTED'::text, 'DISMISSED'::text, 'CANCELLED'::text]))"
+        },
+        "process_deadlines_suggested_needs_recipient": {
+          "type": "CHECK",
+          "name": "process_deadlines_suggested_needs_recipient",
+          "detail": "((status <> 'SUGGESTED'::text) OR (origin = 'HUMAN_MANUAL'::text) OR (recipient_class = 'CONFIRMED'::text) OR (recipient_class IS NULL))"
+        },
+        "process_deadlines_text_sha256_check": {
+          "type": "CHECK",
+          "name": "process_deadlines_text_sha256_check",
+          "detail": "((text_sha256 IS NULL) OR (text_sha256 ~ '^[0-9a-f]{64}$'::text))"
+        },
+        "process_deadlines_id_tenant_id_key": {
+          "type": "UNIQUE",
+          "name": "process_deadlines_id_tenant_id_key",
+          "columnNames": [
+            "id",
+            "tenant_id"
+          ]
+        },
+        "process_deadlines_pkey": {
+          "type": "PRIMARY KEY",
+          "name": "process_deadlines_pkey",
+          "columnNames": [
+            "id"
+          ]
+        },
+        "process_deadlines_tenant_id_publication_ref_process_number__key": {
+          "type": "UNIQUE",
+          "name": "process_deadlines_tenant_id_publication_ref_process_number__key",
+          "columnNames": [
+            "tenant_id",
+            "publication_ref",
+            "process_number",
+            "rule_id"
+          ]
+        },
+        "process_deadlines_decided_by_tenant_id_fkey": {
+          "type": "FOREIGN KEY",
+          "name": "process_deadlines_decided_by_tenant_id_fkey",
+          "columnNames": [
+            "decided_by",
+            "tenant_id"
+          ],
+          "targetTableName": "users",
+          "targetColumnNames": [
+            "id",
+            "tenant_id"
+          ],
+          "updateConstraint": "NO_ACTION",
+          "deleteConstraint": "NO_ACTION"
+        },
+        "process_deadlines_tenant_id_fkey": {
+          "type": "FOREIGN KEY",
+          "name": "process_deadlines_tenant_id_fkey",
+          "columnNames": [
+            "tenant_id"
+          ],
+          "targetTableName": "tenants",
+          "targetColumnNames": [
+            "id"
+          ],
+          "updateConstraint": "NO_ACTION",
+          "deleteConstraint": "NO_ACTION"
+        }
+      }
+    },
+    "process_representations": {
+      "name": "process_representations",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "uuid",
+          "default": null,
+          "check": null,
+          "notNull": true,
+          "comment": null
+        },
+        "tenant_id": {
+          "name": "tenant_id",
+          "type": "uuid",
+          "default": null,
+          "check": null,
+          "notNull": true,
+          "comment": null
+        },
+        "process_number": {
+          "name": "process_number",
+          "type": "text",
+          "default": null,
+          "check": null,
+          "notNull": true,
+          "comment": null
+        },
+        "advocate_id": {
+          "name": "advocate_id",
+          "type": "uuid",
+          "default": null,
+          "check": null,
+          "notNull": true,
+          "comment": null
+        },
+        "pole": {
+          "name": "pole",
+          "type": "text",
+          "default": null,
+          "check": null,
+          "notNull": true,
+          "comment": null
+        },
+        "origin": {
+          "name": "origin",
+          "type": "text",
+          "default": null,
+          "check": null,
+          "notNull": true,
+          "comment": null
+        },
+        "proves_habilitation": {
+          "name": "proves_habilitation",
+          "type": "bool",
+          "default": null,
+          "check": null,
+          "notNull": true,
+          "comment": null
+        },
+        "status": {
+          "name": "status",
+          "type": "text",
+          "default": null,
+          "check": null,
+          "notNull": true,
+          "comment": null
+        },
+        "supersedes_id": {
+          "name": "supersedes_id",
+          "type": "uuid",
+          "default": null,
+          "check": null,
+          "notNull": false,
+          "comment": null
+        },
+        "declared_by": {
+          "name": "declared_by",
+          "type": "uuid",
+          "default": null,
+          "check": null,
+          "notNull": true,
+          "comment": null
+        },
+        "declared_at": {
+          "name": "declared_at",
+          "type": "timestamptz",
+          "default": null,
+          "check": null,
+          "notNull": true,
+          "comment": null
+        },
+        "ended_by": {
+          "name": "ended_by",
+          "type": "uuid",
+          "default": null,
+          "check": null,
+          "notNull": false,
+          "comment": null
+        },
+        "ended_at": {
+          "name": "ended_at",
+          "type": "timestamptz",
+          "default": null,
+          "check": null,
+          "notNull": false,
+          "comment": null
+        },
+        "end_reason": {
+          "name": "end_reason",
+          "type": "text",
+          "default": null,
+          "check": null,
+          "notNull": false,
+          "comment": null
+        }
+      },
+      "comment": null,
+      "indexes": {
+        "process_representations_active_uq": {
+          "name": "process_representations_active_uq",
+          "unique": true,
+          "columns": [
+            "tenant_id",
+            "process_number",
+            "advocate_id"
+          ],
+          "type": "btree"
+        },
+        "process_representations_process_idx": {
+          "name": "process_representations_process_idx",
+          "unique": false,
+          "columns": [
+            "tenant_id",
+            "process_number"
+          ],
+          "type": "btree"
+        }
+      },
+      "constraints": {
+        "process_representations_check": {
+          "type": "CHECK",
+          "name": "process_representations_check",
+          "detail": "((status = 'ACTIVE'::text) = ((ended_at IS NULL) AND (end_reason IS NULL)))"
+        },
+        "process_representations_end_reason_check": {
+          "type": "CHECK",
+          "name": "process_representations_end_reason_check",
+          "detail": "((end_reason IS NULL) OR (end_reason = ANY (ARRAY['CORRIGIDO'::text, 'DECLARACAO_INCORRETA'::text, 'REPRESENTACAO_ENCERRADA'::text, 'ADVOGADO_DESATIVADO'::text])))"
+        },
+        "process_representations_origin_check": {
+          "type": "CHECK",
+          "name": "process_representations_origin_check",
+          "detail": "(origin = 'HUMAN'::text)"
+        },
+        "process_representations_pole_check": {
+          "type": "CHECK",
+          "name": "process_representations_pole_check",
+          "detail": "(pole = ANY (ARRAY['ATIVO'::text, 'PASSIVO'::text, 'TERCEIRO'::text]))"
+        },
+        "process_representations_process_number_check": {
+          "type": "CHECK",
+          "name": "process_representations_process_number_check",
+          "detail": "(process_number ~ '^[0-9]{1,25}$'::text)"
+        },
+        "process_representations_proves_habilitation_check": {
+          "type": "CHECK",
+          "name": "process_representations_proves_habilitation_check",
+          "detail": "(proves_habilitation = false)"
+        },
+        "process_representations_status_check": {
+          "type": "CHECK",
+          "name": "process_representations_status_check",
+          "detail": "(status = ANY (ARRAY['ACTIVE'::text, 'SUPERSEDED'::text, 'WITHDRAWN'::text]))"
+        },
+        "process_representations_id_tenant_id_key": {
+          "type": "UNIQUE",
+          "name": "process_representations_id_tenant_id_key",
+          "columnNames": [
+            "id",
+            "tenant_id"
+          ]
+        },
+        "process_representations_pkey": {
+          "type": "PRIMARY KEY",
+          "name": "process_representations_pkey",
+          "columnNames": [
+            "id"
+          ]
+        },
+        "process_representations_advocate_id_tenant_id_fkey": {
+          "type": "FOREIGN KEY",
+          "name": "process_representations_advocate_id_tenant_id_fkey",
+          "columnNames": [
+            "advocate_id",
+            "tenant_id"
+          ],
+          "targetTableName": "monitored_advocates",
+          "targetColumnNames": [
+            "id",
+            "tenant_id"
+          ],
+          "updateConstraint": "NO_ACTION",
+          "deleteConstraint": "NO_ACTION"
+        },
+        "process_representations_declared_by_tenant_id_fkey": {
+          "type": "FOREIGN KEY",
+          "name": "process_representations_declared_by_tenant_id_fkey",
+          "columnNames": [
+            "declared_by",
+            "tenant_id"
+          ],
+          "targetTableName": "users",
+          "targetColumnNames": [
+            "id",
+            "tenant_id"
+          ],
+          "updateConstraint": "NO_ACTION",
+          "deleteConstraint": "NO_ACTION"
+        },
+        "process_representations_ended_by_tenant_id_fkey": {
+          "type": "FOREIGN KEY",
+          "name": "process_representations_ended_by_tenant_id_fkey",
+          "columnNames": [
+            "ended_by",
+            "tenant_id"
+          ],
+          "targetTableName": "users",
+          "targetColumnNames": [
+            "id",
+            "tenant_id"
+          ],
+          "updateConstraint": "NO_ACTION",
+          "deleteConstraint": "NO_ACTION"
+        },
+        "process_representations_supersedes_id_tenant_id_fkey": {
+          "type": "FOREIGN KEY",
+          "name": "process_representations_supersedes_id_tenant_id_fkey",
+          "columnNames": [
+            "supersedes_id",
+            "tenant_id"
+          ],
+          "targetTableName": "process_representations",
+          "targetColumnNames": [
+            "id",
+            "tenant_id"
+          ],
+          "updateConstraint": "NO_ACTION",
+          "deleteConstraint": "NO_ACTION"
+        },
+        "process_representations_tenant_id_fkey": {
+          "type": "FOREIGN KEY",
+          "name": "process_representations_tenant_id_fkey",
+          "columnNames": [
+            "tenant_id"
+          ],
+          "targetTableName": "tenants",
+          "targetColumnNames": [
+            "id"
+          ],
+          "updateConstraint": "NO_ACTION",
+          "deleteConstraint": "NO_ACTION"
+        }
+      }
+    },
+    "profile_capabilities": {
+      "name": "profile_capabilities",
+      "columns": {
+        "profile_id": {
+          "name": "profile_id",
+          "type": "uuid",
+          "default": null,
+          "check": null,
+          "notNull": true,
+          "comment": null
+        },
+        "capability": {
+          "name": "capability",
+          "type": "text",
+          "default": null,
+          "check": null,
+          "notNull": true,
+          "comment": null
+        }
+      },
+      "comment": null,
+      "indexes": {},
+      "constraints": {
+        "profile_capabilities_pkey": {
+          "type": "PRIMARY KEY",
+          "name": "profile_capabilities_pkey",
+          "columnNames": [
+            "profile_id",
+            "capability"
+          ]
+        },
+        "profile_capabilities_profile_id_fkey": {
+          "type": "FOREIGN KEY",
+          "name": "profile_capabilities_profile_id_fkey",
+          "columnNames": [
+            "profile_id"
+          ],
+          "targetTableName": "access_profiles",
+          "targetColumnNames": [
+            "id"
+          ],
+          "updateConstraint": "NO_ACTION",
+          "deleteConstraint": "CASCADE"
+        }
+      }
+    },
+    "schema_migrations": {
+      "name": "schema_migrations",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "text",
+          "default": null,
+          "check": null,
+          "notNull": true,
+          "comment": null
+        },
+        "checksum": {
+          "name": "checksum",
+          "type": "text",
+          "default": null,
+          "check": null,
+          "notNull": true,
+          "comment": null
+        },
+        "applied_at": {
+          "name": "applied_at",
+          "type": "timestamptz",
+          "default": null,
+          "check": null,
+          "notNull": true,
+          "comment": null
+        }
+      },
+      "comment": null,
+      "indexes": {},
+      "constraints": {
+        "schema_migrations_pkey": {
+          "type": "PRIMARY KEY",
+          "name": "schema_migrations_pkey",
+          "columnNames": [
+            "id"
+          ]
+        }
+      }
+    },
+    "signup_drafts": {
+      "name": "signup_drafts",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "uuid",
+          "default": null,
+          "check": null,
+          "notNull": true,
+          "comment": null
+        },
+        "token_hash": {
+          "name": "token_hash",
+          "type": "text",
+          "default": null,
+          "check": null,
+          "notNull": true,
+          "comment": null
+        },
+        "email_normalized": {
+          "name": "email_normalized",
+          "type": "text",
+          "default": null,
+          "check": null,
+          "notNull": true,
+          "comment": null
+        },
+        "password_hash": {
+          "name": "password_hash",
+          "type": "text",
+          "default": null,
+          "check": null,
+          "notNull": true,
+          "comment": null
+        },
+        "uf": {
+          "name": "uf",
+          "type": "bpchar",
+          "default": null,
+          "check": null,
+          "notNull": true,
+          "comment": null
+        },
+        "global_hmac": {
+          "name": "global_hmac",
+          "type": "text",
+          "default": null,
+          "check": null,
+          "notNull": true,
+          "comment": null
+        },
+        "key_id": {
+          "name": "key_id",
+          "type": "text",
+          "default": null,
+          "check": null,
+          "notNull": true,
+          "comment": null
+        },
+        "oab_hint": {
+          "name": "oab_hint",
+          "type": "text",
+          "default": null,
+          "check": null,
+          "notNull": true,
+          "comment": null
+        },
+        "oab_ciphertext": {
+          "name": "oab_ciphertext",
+          "type": "text",
+          "default": null,
+          "check": null,
+          "notNull": true,
+          "comment": null
+        },
+        "reference_name": {
+          "name": "reference_name",
+          "type": "text",
+          "default": null,
+          "check": null,
+          "notNull": false,
+          "comment": null
+        },
+        "name_source": {
+          "name": "name_source",
+          "type": "text",
+          "default": null,
+          "check": null,
+          "notNull": true,
+          "comment": null
+        },
+        "expires_at": {
+          "name": "expires_at",
+          "type": "timestamptz",
+          "default": null,
+          "check": null,
+          "notNull": true,
+          "comment": null
+        },
+        "created_at": {
+          "name": "created_at",
+          "type": "timestamptz",
+          "default": null,
+          "check": null,
+          "notNull": true,
+          "comment": null
+        }
+      },
+      "comment": null,
+      "indexes": {},
+      "constraints": {
+        "signup_drafts_global_hmac_check": {
+          "type": "CHECK",
+          "name": "signup_drafts_global_hmac_check",
+          "detail": "(global_hmac ~ '^[0-9a-f]{64}$'::text)"
+        },
+        "signup_drafts_key_id_check": {
+          "type": "CHECK",
+          "name": "signup_drafts_key_id_check",
+          "detail": "(key_id ~ '^[A-Za-z0-9_-]{1,32}$'::text)"
+        },
+        "signup_drafts_name_source_check": {
+          "type": "CHECK",
+          "name": "signup_drafts_name_source_check",
+          "detail": "(name_source = ANY (ARRAY['DJEN_REFERENCE'::text, 'NONE'::text]))"
+        },
+        "signup_drafts_oab_hint_check": {
+          "type": "CHECK",
+          "name": "signup_drafts_oab_hint_check",
+          "detail": "((char_length(oab_hint) >= 1) AND (char_length(oab_hint) <= 3))"
+        },
+        "signup_drafts_token_hash_check": {
+          "type": "CHECK",
+          "name": "signup_drafts_token_hash_check",
+          "detail": "(token_hash ~ '^[0-9a-f]{64}$'::text)"
+        },
+        "signup_drafts_uf_check": {
+          "type": "CHECK",
+          "name": "signup_drafts_uf_check",
+          "detail": "(uf ~ '^[A-Z]{2}$'::text)"
+        },
+        "signup_drafts_pkey": {
+          "type": "PRIMARY KEY",
+          "name": "signup_drafts_pkey",
+          "columnNames": [
+            "id"
+          ]
+        },
+        "signup_drafts_token_hash_key": {
+          "type": "UNIQUE",
+          "name": "signup_drafts_token_hash_key",
+          "columnNames": [
+            "token_hash"
+          ]
+        }
+      }
+    },
+    "tenants": {
+      "name": "tenants",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "uuid",
+          "default": null,
+          "check": null,
+          "notNull": true,
+          "comment": null
+        },
+        "slug": {
+          "name": "slug",
+          "type": "text",
+          "default": null,
+          "check": null,
+          "notNull": true,
+          "comment": null
+        },
+        "name": {
+          "name": "name",
+          "type": "text",
+          "default": null,
+          "check": null,
+          "notNull": true,
+          "comment": null
+        },
+        "status": {
+          "name": "status",
+          "type": "text",
+          "default": null,
+          "check": null,
+          "notNull": true,
+          "comment": null
+        },
+        "created_at": {
+          "name": "created_at",
+          "type": "timestamptz",
+          "default": null,
+          "check": null,
+          "notNull": true,
+          "comment": null
+        },
+        "updated_at": {
+          "name": "updated_at",
+          "type": "timestamptz",
+          "default": null,
+          "check": null,
+          "notNull": true,
+          "comment": null
+        }
+      },
+      "comment": null,
+      "indexes": {},
+      "constraints": {
+        "tenants_status_check": {
+          "type": "CHECK",
+          "name": "tenants_status_check",
+          "detail": "(status = ANY (ARRAY['ACTIVE'::text, 'SUSPENDED'::text]))"
+        },
+        "tenants_pkey": {
+          "type": "PRIMARY KEY",
+          "name": "tenants_pkey",
+          "columnNames": [
+            "id"
+          ]
+        },
+        "tenants_slug_key": {
+          "type": "UNIQUE",
+          "name": "tenants_slug_key",
+          "columnNames": [
+            "slug"
+          ]
+        }
+      }
+    },
+    "tracked_processes": {
+      "name": "tracked_processes",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "uuid",
+          "default": null,
+          "check": null,
+          "notNull": true,
+          "comment": null
+        },
+        "tenant_id": {
+          "name": "tenant_id",
+          "type": "uuid",
+          "default": null,
+          "check": null,
+          "notNull": true,
+          "comment": null
+        },
+        "process_number": {
+          "name": "process_number",
+          "type": "text",
+          "default": null,
+          "check": null,
+          "notNull": true,
+          "comment": null
+        },
+        "discovered_at": {
+          "name": "discovered_at",
+          "type": "timestamptz",
+          "default": null,
+          "check": null,
+          "notNull": true,
+          "comment": null
+        },
+        "last_seen_at": {
+          "name": "last_seen_at",
+          "type": "timestamptz",
+          "default": null,
+          "check": null,
+          "notNull": true,
+          "comment": null
+        },
+        "last_publication_at": {
+          "name": "last_publication_at",
+          "type": "date",
+          "default": null,
+          "check": null,
+          "notNull": false,
+          "comment": null
+        },
+        "datajud_quality": {
+          "name": "datajud_quality",
+          "type": "text",
+          "default": null,
+          "check": null,
+          "notNull": true,
+          "comment": null
+        },
+        "snapshot": {
+          "name": "snapshot",
+          "type": "jsonb",
+          "default": null,
+          "check": null,
+          "notNull": false,
+          "comment": null
+        },
+        "movement_count": {
+          "name": "movement_count",
+          "type": "int4",
+          "default": null,
+          "check": null,
+          "notNull": true,
+          "comment": null
+        },
+        "source_updated_at": {
+          "name": "source_updated_at",
+          "type": "text",
+          "default": null,
+          "check": null,
+          "notNull": false,
+          "comment": null
+        },
+        "source_timestamp": {
+          "name": "source_timestamp",
+          "type": "text",
+          "default": null,
+          "check": null,
+          "notNull": false,
+          "comment": null
+        },
+        "sigilo_level": {
+          "name": "sigilo_level",
+          "type": "int4",
+          "default": null,
+          "check": null,
+          "notNull": false,
+          "comment": null
+        },
+        "collected_at": {
+          "name": "collected_at",
+          "type": "timestamptz",
+          "default": null,
+          "check": null,
+          "notNull": false,
+          "comment": null
+        },
+        "last_item_status": {
+          "name": "last_item_status",
+          "type": "text",
+          "default": null,
+          "check": null,
+          "notNull": false,
+          "comment": null
+        },
+        "last_attempt_at": {
+          "name": "last_attempt_at",
+          "type": "timestamptz",
+          "default": null,
+          "check": null,
+          "notNull": false,
+          "comment": null
+        },
+        "origin_run_id": {
+          "name": "origin_run_id",
+          "type": "uuid",
+          "default": null,
+          "check": null,
+          "notNull": false,
+          "comment": null
+        },
+        "created_at": {
+          "name": "created_at",
+          "type": "timestamptz",
+          "default": null,
+          "check": null,
+          "notNull": true,
+          "comment": null
+        },
+        "updated_at": {
+          "name": "updated_at",
+          "type": "timestamptz",
+          "default": null,
+          "check": null,
+          "notNull": true,
+          "comment": null
+        }
+      },
+      "comment": null,
+      "indexes": {},
+      "constraints": {
+        "tracked_processes_check": {
+          "type": "CHECK",
+          "name": "tracked_processes_check",
+          "detail": "((datajud_quality = ANY (ARRAY['PARTIAL'::text, 'CONCLUSIVE'::text])) = (snapshot IS NOT NULL))"
+        },
+        "tracked_processes_datajud_quality_check": {
+          "type": "CHECK",
+          "name": "tracked_processes_datajud_quality_check",
+          "detail": "(datajud_quality = ANY (ARRAY['NONE'::text, 'PARTIAL'::text, 'CONCLUSIVE'::text, 'NOT_FOUND'::text]))"
+        },
+        "tracked_processes_process_number_check": {
+          "type": "CHECK",
+          "name": "tracked_processes_process_number_check",
+          "detail": "(process_number ~ '^[0-9]{1,25}$'::text)"
+        },
+        "tracked_processes_pkey": {
+          "type": "PRIMARY KEY",
+          "name": "tracked_processes_pkey",
+          "columnNames": [
+            "id"
+          ]
+        },
+        "tracked_processes_tenant_id_process_number_key": {
+          "type": "UNIQUE",
+          "name": "tracked_processes_tenant_id_process_number_key",
+          "columnNames": [
+            "tenant_id",
+            "process_number"
+          ]
+        },
+        "tracked_processes_tenant_id_fkey": {
+          "type": "FOREIGN KEY",
+          "name": "tracked_processes_tenant_id_fkey",
+          "columnNames": [
+            "tenant_id"
+          ],
+          "targetTableName": "tenants",
+          "targetColumnNames": [
+            "id"
+          ],
+          "updateConstraint": "NO_ACTION",
+          "deleteConstraint": "NO_ACTION"
+        }
+      }
+    },
+    "users": {
+      "name": "users",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "uuid",
+          "default": null,
+          "check": null,
+          "notNull": true,
+          "comment": null
+        },
+        "tenant_id": {
+          "name": "tenant_id",
+          "type": "uuid",
+          "default": null,
+          "check": null,
+          "notNull": true,
+          "comment": null
+        },
+        "email": {
+          "name": "email",
+          "type": "text",
+          "default": null,
+          "check": null,
+          "notNull": true,
+          "comment": null
+        },
+        "password_hash": {
+          "name": "password_hash",
+          "type": "text",
+          "default": null,
+          "check": null,
+          "notNull": true,
+          "comment": null
+        },
+        "display_name": {
+          "name": "display_name",
+          "type": "text",
+          "default": null,
+          "check": null,
+          "notNull": true,
+          "comment": null
+        },
+        "status": {
+          "name": "status",
+          "type": "text",
+          "default": null,
+          "check": null,
+          "notNull": true,
+          "comment": null
+        },
+        "created_at": {
+          "name": "created_at",
+          "type": "timestamptz",
+          "default": null,
+          "check": null,
+          "notNull": true,
+          "comment": null
+        },
+        "updated_at": {
+          "name": "updated_at",
+          "type": "timestamptz",
+          "default": null,
+          "check": null,
+          "notNull": true,
+          "comment": null
+        },
+        "identity_id": {
+          "name": "identity_id",
+          "type": "uuid",
+          "default": null,
+          "check": null,
+          "notNull": false,
+          "comment": null
+        }
+      },
+      "comment": null,
+      "indexes": {
+        "users_identity_idx": {
+          "name": "users_identity_idx",
+          "unique": false,
+          "columns": [
+            "identity_id"
+          ],
+          "type": "btree"
+        }
+      },
+      "constraints": {
+        "users_status_check": {
+          "type": "CHECK",
+          "name": "users_status_check",
+          "detail": "(status = ANY (ARRAY['ACTIVE'::text, 'SUSPENDED'::text]))"
+        },
+        "users_id_tenant_id_key": {
+          "type": "UNIQUE",
+          "name": "users_id_tenant_id_key",
+          "columnNames": [
+            "id",
+            "tenant_id"
+          ]
+        },
+        "users_pkey": {
+          "type": "PRIMARY KEY",
+          "name": "users_pkey",
+          "columnNames": [
+            "id"
+          ]
+        },
+        "users_tenant_id_email_key": {
+          "type": "UNIQUE",
+          "name": "users_tenant_id_email_key",
+          "columnNames": [
+            "tenant_id",
+            "email"
+          ]
+        },
+        "users_identity_id_fkey": {
+          "type": "FOREIGN KEY",
+          "name": "users_identity_id_fkey",
+          "columnNames": [
+            "identity_id"
+          ],
+          "targetTableName": "identities",
+          "targetColumnNames": [
+            "id"
+          ],
+          "updateConstraint": "NO_ACTION",
+          "deleteConstraint": "NO_ACTION"
+        },
+        "users_tenant_id_fkey": {
+          "type": "FOREIGN KEY",
+          "name": "users_tenant_id_fkey",
+          "columnNames": [
+            "tenant_id"
+          ],
+          "targetTableName": "tenants",
+          "targetColumnNames": [
+            "id"
+          ],
+          "updateConstraint": "NO_ACTION",
+          "deleteConstraint": "NO_ACTION"
+        }
+      }
+    }
+  },
+  "enums": {},
+  "extensions": {
+    "pgcrypto": {
+      "name": "pgcrypto"
+    },
+    "vector": {
+      "name": "vector"
+    }
+  }
+}

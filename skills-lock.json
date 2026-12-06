@@ -1,0 +1,11 @@
+{
+  "version": 1,
+  "skills": {
+    "diagram-design": {
+      "source": "cathrynlavery/diagram-design",
+      "sourceType": "github",
+      "skillPath": "skills/diagram-design/SKILL.md",
+      "computedHash": "6caec28865d380311d47960a2c4e08a54e1df219adca38b61f7d816d9e363f17"
+    }
+  }
+}

@@ -1,0 +1,83 @@
+name: demo-smoke
+# PR: constrói a imagem e testa. main: constrói, testa, publica a imagem no GHCR e avisa o Render (deploy automático).
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+  pull_request:
+    paths:
+      - deploy/**
+      - render.yaml
+      - .dockerignore
+      - .github/workflows/demo-smoke.yml
+permissions:
+  contents: read
+  packages: write
+concurrency:
+  group: demo-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  smoke:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v5
+      - name: Build da imagem
+        run: docker build -f deploy/Dockerfile -t orion-demo .
+      - name: Sobe com 512 MB, entra pela web e abre o Mission Control
+        run: |
+          set -euo pipefail
+          DEMO_PASSWORD=$(openssl rand -hex 24)
+          export DEMO_PASSWORD
+          docker run -d --name demo --memory=512m --memory-swap=512m -e DEMO_PASSWORD -e WEB_ORIGIN=https://demo.invalid -p 10000:10000 orion-demo
+          for i in $(seq 1 90); do
+            curl -fs -o /dev/null http://127.0.0.1:10000/login && break
+            docker ps -q --filter name=demo --filter status=running | grep -q . || { echo "contêiner parou"; exit 1; }
+            sleep 2
+          done
+          sleep 5
+          code=$(curl -s -D headers.txt -o body.json -w '%{http_code}' -H 'content-type: application/json' \
+            -d "{\"email\":\"lawyer.alpha@example.test\",\"password\":\"$DEMO_PASSWORD\"}" http://127.0.0.1:10000/api/bff/auth/entrar)
+          echo "login: $code"; cat body.json; echo
+          test "$code" = "200"
+          jid=$(grep -i '^set-cookie: jid=' headers.txt | head -1 | sed -E 's/^[^=]+=([^;]*).*/\1/')
+          csrf=$(grep -i '^set-cookie: jcsrf=' headers.txt | head -1 | sed -E 's/^[^=]+=([^;]*).*/\1/')
+          for page in mission-control prazos decisao notificacoes; do
+            code=$(curl -s -o /dev/null -w '%{http_code}' -H "cookie: jid=$jid; jcsrf=$csrf" "http://127.0.0.1:10000/$page")
+            echo "$page: $code"
+            test "$code" = "200"
+          done
+          code=$(curl -s -o missoes.json -w '%{http_code}' -H "cookie: jid=$jid; jcsrf=$csrf" http://127.0.0.1:10000/api/bff/lab/missoes)
+          echo "missoes: $code"
+          test "$code" = "200"
+          grep -q 0700001 missoes.json
+          sleep 20
+          docker stats --no-stream demo
+          test "$(docker inspect -f '{{.State.OOMKilled}} {{.State.Running}}' demo)" = "false true"
+      - name: Logs
+        if: always()
+        run: docker logs demo 2>&1 | tail -60 || true
+      - name: Publicar a imagem (somente main)
+        if: github.ref == 'refs/heads/main'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          IMAGE=ghcr.io/campusceub/orion-juridico-demo
+          echo "$GH_TOKEN" | docker login ghcr.io -u "${{ github.actor }}" --password-stdin
+          for tag in latest "${{ github.sha }}"; do
+            docker tag orion-demo "$IMAGE:$tag"
+            docker push "$IMAGE:$tag"
+          done
+          echo "Imagem publicada: $IMAGE:${{ github.sha }}" >> "$GITHUB_STEP_SUMMARY"
+      - name: Pedir deploy ao Render (somente main)
+        if: github.ref == 'refs/heads/main'
+        env:
+          RENDER_DEPLOY_HOOK_URL: ${{ secrets.RENDER_DEPLOY_HOOK_URL }}
+        run: |
+          if [ -z "$RENDER_DEPLOY_HOOK_URL" ]; then
+            echo "::notice::Segredo RENDER_DEPLOY_HOOK_URL ainda não cadastrado: a imagem foi publicada, o deploy no Render não foi disparado (ver deploy/README.md)."
+            exit 0
+          fi
+          curl -fsS -X POST "$RENDER_DEPLOY_HOOK_URL" > /dev/null
+          echo "Deploy solicitado ao Render." >> "$GITHUB_STEP_SUMMARY"

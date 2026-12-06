@@ -1,0 +1,9 @@
+# Keep deterministic generated documentation and append-only audit evidence byte-stable.
+Docs/Proposta-TCC-Orion-Juridico.md text eol=crlf
+Docs/audits/codex/** text eol=crlf
+
+# Scripts executados dentro do contêiner Linux.
+deploy/*.sh text eol=lf
+mobile/android/*.sh text eol=lf
+docker/postgres/*.sh text eol=lf
+deploy/prod/*.sh text eol=lf
