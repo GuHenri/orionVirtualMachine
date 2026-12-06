@@ -67,10 +67,23 @@ services:
       MAIL_PROVIDER: ${MAIL_PROVIDER:-resend}
       MAIL_FROM: ${MAIL_FROM:-}
       RESEND_API_KEY: ${RESEND_API_KEY:-}
-      # Funções externas: desligadas até decisão explícita (ver RUNBOOK.md).
+      # Funções externas: padrão desligado; ligadas pelo .env (perfil de homologação do gerar-env.sh). Ver RUNBOOK.md.
       PRAZOS_ENABLED: ${PRAZOS_ENABLED:-false}
-      LEGAL_LAB_ENABLED: "false"
+      LEGAL_LAB_ENABLED: ${LEGAL_LAB_ENABLED:-false}
       AUTH_OAB_LOOKUP: ${AUTH_OAB_LOOKUP:-off}
+      # Prazos: vínculos, consulta automática e monitoramento contínuo (só a API lê; todos desligados por padrão).
+      PRAZOS_LINKS_ENABLED: ${PRAZOS_LINKS_ENABLED:-false}
+      PRAZOS_AUTOMATION_ENABLED: ${PRAZOS_AUTOMATION_ENABLED:-false}
+      PROCESS_MONITORING_ENABLED: ${PROCESS_MONITORING_ENABLED:-false}
+      MONITOR_DJEN_INTERVAL_MIN: ${MONITOR_DJEN_INTERVAL_MIN:-15}
+      MONITOR_DATAJUD_INTERVAL_MIN: ${MONITOR_DATAJUD_INTERVAL_MIN:-360}
+      DATAJUD_API_KEY: ${DATAJUD_API_KEY:-}
+      # Análise processual com IA (Gemini): desligada; sem chave a API falha fechada (503 MODEL_NOT_CONFIGURED).
+      AI_ANALYSIS_ENABLED: ${AI_ANALYSIS_ENABLED:-false}
+      # Exceção local D-044: true envia à IA processo com sigilo NÃO verificado (segredo confirmado segue bloqueado).
+      # Só em homologação e apenas com dados sintéticos.
+      AI_ANALYSIS_ALLOW_UNVERIFIED_SIGILO: ${AI_ANALYSIS_ALLOW_UNVERIFIED_SIGILO:-false}
+      GEMINI_API_KEY: ${GEMINI_API_KEY:-}
     healthcheck:
       test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:3001/v1/ready').then(r=>process.exit(r.ok?0:1),()=>process.exit(1))"]
       interval: 10s

@@ -70,6 +70,12 @@ O `gerar-env.sh` cria o arquivo; ele **recusa sobrescrever** um `.env` existente
 | `ADVOCATE_ID_KEYRING` | `gerar-env.sh` | Chave que cifra as inscrições OAB. **Perdê-la torna os dados ilegíveis**: guarde cópia fora da VM. |
 | `MAIL_PROVIDER`, `MAIL_FROM`, `RESEND_API_KEY` | você, depois | Ver "E-mail (Resend)". Vazios não impedem a subida. |
 | `PRAZOS_ENABLED`, `AUTH_OAB_LOOKUP` | você | `false` / `off` por padrão (ver "Ligar funções"). |
+| `PRAZOS_LINKS_ENABLED`, `PRAZOS_AUTOMATION_ENABLED`, `PROCESS_MONITORING_ENABLED` | você | `false` por padrão. Só o serviço `api` lê. Ver "Ligar funções". |
+| `MONITOR_DJEN_INTERVAL_MIN`, `MONITOR_DATAJUD_INTERVAL_MIN` | você | Intervalos do monitoramento: 15 (1–1440) e 360 (5–10080) minutos. Só têm efeito com o monitoramento ligado. |
+| `DATAJUD_API_KEY` | você | Chave pública do DataJud (CNJ). Vazia: automação e monitoramento ficam desativados. Só `api`. |
+| `AI_ANALYSIS_ENABLED`, `GEMINI_API_KEY` | você | `false` / vazia por padrão. Com a flag ligada e sem chave, a API responde 503 `MODEL_NOT_CONFIGURED`. Só `api`. |
+| `LEGAL_LAB_ENABLED` | você / perfil homologação | `false` por padrão; pré-requisito da consulta automática. |
+| `AI_ANALYSIS_ALLOW_UNVERIFIED_SIGILO` | você / perfil homologação | `false` por padrão. `true` envia ao Gemini processo com sigilo **não verificado** (D-044): só em homologação e **somente com dados sintéticos**. |
 
 Regras: nunca versionar o `.env`, nunca colar o conteúdo em chat, issue ou print; guardar uma cópia no gerenciador de
 senhas da equipe. Para editar: `nano .env` e `docker compose up -d` (recria só o que mudou).
@@ -147,8 +153,26 @@ do app o mesmo host (`orionjuridico.duckdns.org`). Para a atualização com o en
 ## 7. Ligar funções (decisão sua, uma a uma)
 Edite `.env` e rode `docker compose up -d`. `PRAZOS_ENABLED=true` liga Prazos (leia `Docs/domain/regras-prazos.md`);
 `AUTH_OAB_LOOKUP=djen` liga a consulta de OAB no DJEN (a VM está no Azure: o DJEN já recusou acessos de servidores
-nos EUA; teste a região da VM antes). Laboratório, IA e coleta exigem variáveis extras no serviço `api`
-(`DATAJUD_API_KEY`, `GEMINI_API_KEY`…) e revisão de LGPD; **não** estão ligados neste compose.
+nos EUA; teste a região da VM antes).
+
+### Perfil de homologação (Azure = testes, paridade com o desenvolvimento)
+Em uma instalação nova: `bash gerar-env.sh <dominio> --homologacao`. Liga `PRAZOS_ENABLED`, `AUTH_OAB_LOOKUP=djen`,
+`LEGAL_LAB_ENABLED`, `PRAZOS_LINKS_ENABLED`, `PRAZOS_AUTOMATION_ENABLED`, `PROCESS_MONITORING_ENABLED`,
+`AI_ANALYSIS_ENABLED` e `AI_ANALYSIS_ALLOW_UNVERIFIED_SIGILO`. Depois preencha `DATAJUD_API_KEY` e `GEMINI_API_KEY`
+no `.env` e rode `docker compose up -d`. Num `.env` já existente, edite as mesmas linhas à mão (o script não sobrescreve).
+Sem `--homologacao` tudo nasce desligado (padrão seguro para instalações futuras/reais).
+
+**Regras da homologação:** use **somente dados sintéticos** (processos e OAB fictícios). Nunca insira dados reais de
+clientes: com `AI_ANALYSIS_ALLOW_UNVERIFIED_SIGILO=true` um processo de sigilo não verificado é enviado ao Gemini
+(segredo de justiça confirmado continua bloqueado). Login, CSRF, capabilities e RLS permanecem ativos.
+
+### Encadeamento das flags (todas lidas só pela `api`)
+- **Vínculos:** `PRAZOS_LINKS_ENABLED` (exige `PRAZOS_ENABLED` e `ADVOCATE_ID_KEYRING`).
+- **Consulta automática:** `PRAZOS_AUTOMATION_ENABLED` + `DATAJUD_API_KEY`; exige `PRAZOS_ENABLED`, `PRAZOS_LINKS_ENABLED` e `LEGAL_LAB_ENABLED`.
+- **Monitoramento contínuo:** `PROCESS_MONITORING_ENABLED` além dos pré-requisitos da consulta automática.
+- **IA:** `AI_ANALYSIS_ENABLED` + `GEMINI_API_KEY`; sem chave a API falha fechada (503).
+- O worker não recebe essas variáveis; `WORKER_COLLECTION` não está ligada neste compose.
+- Validar o compose: `docker compose config --quiet`.
 
 ## 8. Pendências conhecidas
 - Primeiro deploy na VM do Azure (ainda não executado).
