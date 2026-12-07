@@ -241,11 +241,16 @@ describe("automação OAB → prazos", () => {
 
   it("falha do DJEN na primeira janela encerra como FAILED sem criar nada", async () => {
     vi.spyOn(djen, "collect").mockResolvedValue(collection([], { falha: { code: "UNAVAILABLE", message: "x" }, completa: false, motivoParada: "falha" }));
+    const logs: string[] = [];
+    vi.spyOn(console, "log").mockImplementation((...a: unknown[]) => void logs.push(a.map(String).join(" ")));
     const before = (await owner.query(`SELECT count(*)::int AS n FROM process_deadlines`)).rows[0].n;
     await post("/v1/prazos/automacao/oab", "adminA", { uf: "DF", numeroOab: OAB }).expect(202);
     const run = await finished();
     expect(run.status).toBe("FAILED");
     expect(run.codigoDaFalha).toBe("DJEN_UNAVAILABLE");
+    const warn = logs.map((l) => JSON.parse(l) as Record<string, unknown>).find((e) => e.message === "deadline_automation.unsuccessful");
+    expect(warn).toMatchObject({ level: "warn", runId: run.id, status: "FAILED", failureCode: "DJEN_UNAVAILABLE" });
+    expect(JSON.stringify(warn)).not.toContain(OAB);
     expect((await owner.query(`SELECT count(*)::int AS n FROM process_deadlines`)).rows[0].n).toBe(before);
   });
 

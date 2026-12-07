@@ -177,6 +177,8 @@ export class ProcessMonitoringService implements OnApplicationBootstrap, OnModul
         if (col.falha && col.comunicacoes.length === 0) {
           status = "DJEN_UNAVAILABLE";
           complete = false;
+          // Fonte (ou relay) fora do ar: observável no log só com estado e código, sem OAB nem tenant.
+          structuredLog("warn", "process_monitoring.djen_unavailable", { status, code: col.falha.code });
         } else {
           if (!col.completa) {
             status = "DJEN_INCOMPLETE";

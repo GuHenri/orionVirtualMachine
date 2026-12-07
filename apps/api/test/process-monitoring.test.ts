@@ -268,9 +268,17 @@ describe("monitoramento contínuo de processos", () => {
     await svc.idle();
     const okBefore = (await row()).djen_last_ok_at as Date;
     collectSpy.mockImplementation(async () => collection([], { falha: { code: "NETWORK", message: "x" } as never, completa: false }));
+    const logs: string[] = [];
+    const logSpy = vi.spyOn(console, "log").mockImplementation((...a: unknown[]) => void logs.push(a.map(String).join(" ")));
     await svc.runDjenCycle(later(1 * DAY));
+    logSpy.mockRestore();
     const r = await row();
     expect(r.djen_status).toBe("DJEN_UNAVAILABLE");
+    // Indisponibilidade observável (relay/PC desligado) e sanitizada: só estado e código, sem OAB nem tenant.
+    const warn = logs.map((l) => JSON.parse(l) as Record<string, unknown>).find((e) => e.message === "process_monitoring.djen_unavailable");
+    expect(warn).toMatchObject({ level: "warn", status: "DJEN_UNAVAILABLE", code: "NETWORK" });
+    const allowed = new Set(["code", "correlationId", "level", "message", "status", "time"]);
+    expect(Object.keys(warn!).filter((k) => !allowed.has(k))).toEqual([]);
     expect(r.djen_last_ok_at.getTime()).toBe(okBefore.getTime());
     expect(r.djen_claimed_until).toBeNull();
     const calls = collectSpy.mock.calls.length;

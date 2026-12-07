@@ -42,7 +42,7 @@ import { loadAuthConfig, type AuthRuntimeConfig } from "./modules/platform/auth/
 import { AuthGuard } from "./modules/platform/auth/auth-guard";
 import { AuthService } from "./modules/platform/auth/auth.service";
 import { createMailer } from "./modules/platform/auth/mailer";
-import { DjenReferenceRegistry, OffOabRegistry } from "./modules/platform/auth/oab-registry";
+import { createOabLookup, OffOabRegistry } from "./modules/platform/auth/oab-registry";
 import { OabVault } from "./modules/platform/auth/oab-vault";
 import { RateLimiter } from "./modules/platform/auth/rate-limiter";
 import { VerificationService } from "./modules/platform/auth/verification.service";
@@ -95,7 +95,7 @@ class PoolCloser implements OnModuleDestroy {
     { provide: "RATE_LIMITER", useFactory: () => new RateLimiter() },
     { provide: "ADVOCATE_KEYRING", useFactory: () => loadAdvocateKeyring(process.env).keyring },
     { provide: "AUTH_VAULT", useFactory: (k: ReturnType<typeof loadAdvocateKeyring>["keyring"]) => (k ? new OabVault(k) : null), inject: ["ADVOCATE_KEYRING"] },
-    { provide: "OAB_LOOKUP", useFactory: (cfg: AuthRuntimeConfig, djen: DjenClient) => (cfg.lookupMode === "djen" ? new DjenReferenceRegistry(djen) : new OffOabRegistry()), inject: ["AUTH_CONFIG", DjenClient] },
+    { provide: "OAB_LOOKUP", useFactory: (cfg: AuthRuntimeConfig, lab: LabConfig) => createOabLookup(cfg, lab), inject: ["AUTH_CONFIG", "LAB_CONFIG"] },
     { provide: "MAILER", useFactory: (cfg: AuthRuntimeConfig) => createMailer(cfg.mail, cfg.siteUrl), inject: ["AUTH_CONFIG"] },
     {
       provide: "AUTH_SERVICE",

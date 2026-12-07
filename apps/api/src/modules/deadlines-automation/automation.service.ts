@@ -159,6 +159,8 @@ export class DeadlinesAutomationService implements OnModuleDestroy {
       status = out.status;
       failureCode = out.failureCode;
       progress = out.progress;
+      // Execução sem sucesso pleno (ex.: DJEN/relay fora do ar) fica observável no log; só identificador, estado e código.
+      if (status !== "COMPLETED") structuredLog("warn", "deadline_automation.unsuccessful", { runId, status, failureCode });
     } catch {
       // Nenhum detalhe do erro é registrado: ele poderia carregar dados da consulta. O código genérico basta para o suporte.
       structuredLog("error", "deadline_automation.failed", { runId });

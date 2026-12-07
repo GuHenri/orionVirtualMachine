@@ -1,0 +1,41 @@
+# Relay DJEN no PC (Docker Desktop). Uso: ver README.md.
+#   Teste local (sem Tailscale):  docker compose up -d --build            → http://127.0.0.1:8080
+#   Com Tailscale (Azure alcança): docker compose --profile tailscale up -d --build
+name: orion-djen-relay
+
+services:
+  # Teste local: publicado só em 127.0.0.1 (nunca na rede da casa).
+  relay:
+    build: { context: ../.., dockerfile: deploy/relay-pc/Dockerfile }
+    restart: unless-stopped
+    environment:
+      DJEN_UPSTREAM: ${DJEN_UPSTREAM:-mock}
+      DJEN_REAL_ACK: ${DJEN_REAL_ACK:-}
+    ports: ["127.0.0.1:8080:8080"]
+    profiles: ["local"]
+
+  # Produção do relay: sem portas publicadas; só a tailnet alcança, via sidecar (modo userspace, sem driver no Windows).
+  relay-ts:
+    build: { context: ../.., dockerfile: deploy/relay-pc/Dockerfile }
+    restart: unless-stopped
+    network_mode: "service:tailscale"
+    environment:
+      DJEN_UPSTREAM: ${DJEN_UPSTREAM:-mock}
+      DJEN_REAL_ACK: ${DJEN_REAL_ACK:-}
+    depends_on: [tailscale]
+    profiles: ["tailscale"]
+
+  tailscale:
+    image: tailscale/tailscale:stable
+    restart: unless-stopped
+    hostname: djen-relay
+    environment:
+      TS_AUTHKEY: ${TS_AUTHKEY:-}   # obrigatório no perfil tailscale (chave com tag:djen-relay)
+      TS_EXTRA_ARGS: --advertise-tags=tag:djen-relay
+      TS_USERSPACE: "true"
+      TS_STATE_DIR: /var/lib/tailscale
+    volumes: [tsstate:/var/lib/tailscale]
+    profiles: ["tailscale"]
+
+volumes:
+  tsstate:

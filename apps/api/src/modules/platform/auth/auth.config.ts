@@ -1,6 +1,8 @@
 /**
  * Configuração de cadastro/login. Tudo desligado ou conservador por padrão; nenhum segredo é registrado.
  *  - AUTH_OAB_LOOKUP=off|djen  → fonte do nome de referência (DJEN só com autorização; padrão off = estado pendente)
+ *  - AUTH_OAB_LOOKUP_TIMEOUT_MS → teto da consulta do nome no cadastro (padrão 8000, faixa 1000–30000): com a fonte fora do ar,
+ *    quem se cadastra vê "indisponível" em segundos, sem herdar o timeout longo do laboratório (DJEN_TIMEOUT_MS)
  *  - MAIL_PROVIDER=dev|resend|webhook → e-mail (padrão: resend em produção, dev fora dela; RESEND_API_KEY e MAIL_FROM obrigatórios
  *    para o Resend; SITE_URL é a origem pública usada nos links, com WEB_ORIGIN como reserva)
  *  - AUTH_REVIEW_MIN_REVIEWERS → revisores distintos para aprovar uma titularidade (padrão 2)
@@ -15,6 +17,7 @@ export type AuthRuntimeConfig = {
   siteUrl: string;
   trustForwardedFor: boolean;
   lookupMode: "off" | "djen";
+  oabLookupTimeoutMs: number;
   reviewMinReviewers: number;
   mail: { provider: "dev" | "resend" | "webhook"; from: string; fromConfigured: boolean; resendApiKey: string | null; webhookUrl: string | null; webhookToken: string | null; devLog: boolean; production: boolean };
 };
@@ -40,6 +43,7 @@ export function loadAuthConfig(source: NodeJS.ProcessEnv = process.env): AuthRun
     siteUrl: (source.SITE_URL?.trim() || webOrigin).replace(/\/+$/, ""),
     trustForwardedFor: source.AUTH_TRUST_FORWARDED_FOR === "true",
     lookupMode: source.AUTH_OAB_LOOKUP === "djen" ? "djen" : "off",
+    oabLookupTimeoutMs: int(source.AUTH_OAB_LOOKUP_TIMEOUT_MS, 8000, 1000, 30_000),
     reviewMinReviewers: int(source.AUTH_REVIEW_MIN_REVIEWERS, 2, 1, 3),
     mail: {
       provider,

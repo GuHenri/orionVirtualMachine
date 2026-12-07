@@ -53,6 +53,12 @@ services:
     <<: *app
     working_dir: /app/apps/api
     command: ["npm", "run", "start"]
+    # Integrações externas (flags e chaves): só api e worker recebem este arquivo; o site e o banco nunca.
+    # Ausente = nada extra. Precedência: `environment` vence `env_file`: as variáveis listadas em `environment` (flags de prazos,
+    # OAB, IA, DATAJUD/GEMINI_API_KEY, DJEN_URL…) vêm do `.env`; este arquivo vale para as DEMAIS (coleta, revisão, ajustes finos).
+    env_file:
+      - path: ./integracoes.env
+        required: false
     environment: &runtime
       NODE_ENV: production
       API_PORT: "3001"
@@ -84,6 +90,14 @@ services:
       # Só em homologação e apenas com dados sintéticos.
       AI_ANALYSIS_ALLOW_UNVERIFIED_SIGILO: ${AI_ANALYSIS_ALLOW_UNVERIFIED_SIGILO:-false}
       GEMINI_API_KEY: ${GEMINI_API_KEY:-}
+      # Teto da consulta do nome no cadastro (ms, 1000–30000): fonte/relay fora do ar vira "indisponível" rápido.
+      AUTH_OAB_LOOKUP_TIMEOUT_MS: ${AUTH_OAB_LOOKUP_TIMEOUT_MS:-8000}
+      # Endpoint do DJEN: vem do .env, NÃO do integracoes.env (`environment` vence `env_file`). Padrão: a fonte oficial.
+      # Só aponte para outro endereço (ex.: relay mock na tailnet) em ambiente isolado; nunca em produção.
+      DJEN_URL: ${DJEN_URL:-https://comunicaapi.pje.jus.br/api/v1/comunicacao}
+    # Pasta do laboratório de integrações (vazia no início); LAB_EVIDENCE_DIR=/data/evidencias vem do integracoes.env.
+    volumes:
+      - labdata:/data/evidencias
     healthcheck:
       test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:3001/v1/ready').then(r=>process.exit(r.ok?0:1),()=>process.exit(1))"]
       interval: 10s
@@ -97,10 +111,14 @@ services:
     <<: *app
     working_dir: /app/apps/worker
     command: ["npm", "run", "start"]
+    env_file:
+      - path: ./integracoes.env
+        required: false
     environment:
       NODE_ENV: production
       WORKER_LOOP: "1"
       WORKER_DATABASE_URL: ${WORKER_DATABASE_URL}
+      DJEN_URL: ${DJEN_URL:-https://comunicaapi.pje.jus.br/api/v1/comunicacao}
       WEB_ORIGIN: https://${ORION_DOMINIO}
       SITE_URL: https://${ORION_DOMINIO}
     depends_on:
@@ -146,5 +164,6 @@ services:
 
 volumes:
   pgdata:
+  labdata:
   caddy_data:
   caddy_config:

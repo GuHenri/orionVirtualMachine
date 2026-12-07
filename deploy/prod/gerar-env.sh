@@ -47,6 +47,7 @@ AI_ANALYSIS_ENABLED=$F
 GEMINI_API_KEY=
 # Exceção D-044: envia à IA processo com sigilo NÃO verificado. Em homologação, só com dados sintéticos; nunca em produção real.
 AI_ANALYSIS_ALLOW_UNVERIFIED_SIGILO=$F
+# Demais integrações opcionais (coleta, revisão humana, ajustes finos) podem ir em integracoes.env (ver RUNBOOK.md, 3.1).
 ENV
 $HOMOLOG && echo "Perfil HOMOLOGAÇÃO: funções ligadas. Preencha DATAJUD_API_KEY e GEMINI_API_KEY no .env e use apenas dados sintéticos."
 echo ".env criado em $(pwd)/.env (permissão 600). Guarde uma cópia em local seguro, fora da VM."
