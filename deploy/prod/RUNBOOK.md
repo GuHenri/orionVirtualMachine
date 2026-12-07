@@ -254,8 +254,10 @@ clientes: com `AI_ANALYSIS_ALLOW_UNVERIFIED_SIGILO=true` um processo de sigilo n
 - Validar o compose: `docker compose config --quiet`.
 
 ### Relay DJEN via Tailscale (homologação isolada, só relay mock)
-Situação em 2026-12-06 (D-051). **A produção NÃO usa o relay:** `DJEN_URL` fica ausente no `.env` (fonte oficial).
-O relay com o DJEN real depende de autorização do CNJ; até lá, apenas o **mock** sintético é usado, e só num stack isolado.
+Situação em 2026-12-07 (D-051, D-052). **Padrão:** `DJEN_URL` ausente no `.env` = fonte oficial (403 por país a partir da VM).
+O responsável informou que o CNJ autoriza o relay no PC com o DJEN **real** (`DJEN_UPSTREAM=real` + `DJEN_REAL_ACK`, ver
+`deploy/relay-pc/README.md`): nesse caso a produção pode apontar `DJEN_URL` para o relay. O **mock** sintético nunca atende a
+produção e só roda no stack isolado. Subir/parar o relay no PC: `npm run relay:up` / `relay:down`.
 O código do relay está em `apps/djen-relay/` e o deploy do PC em `deploy/relay-pc/` (nó `djen-relay`, `tag:djen-relay`).
 
 ```
