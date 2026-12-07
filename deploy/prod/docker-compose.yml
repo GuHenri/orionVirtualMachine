@@ -73,6 +73,9 @@ services:
       MAIL_PROVIDER: ${MAIL_PROVIDER:-resend}
       MAIL_FROM: ${MAIL_FROM:-}
       RESEND_API_KEY: ${RESEND_API_KEY:-}
+      # Alternativa gratuita ao Resend: MAIL_PROVIDER=webhook (ex.: Google Apps Script enviando pelo Gmail).
+      MAIL_WEBHOOK_URL: ${MAIL_WEBHOOK_URL:-}
+      MAIL_WEBHOOK_TOKEN: ${MAIL_WEBHOOK_TOKEN:-}
       # Funções externas: padrão desligado; ligadas pelo .env (perfil de homologação do gerar-env.sh). Ver RUNBOOK.md.
       PRAZOS_ENABLED: ${PRAZOS_ENABLED:-false}
       LEGAL_LAB_ENABLED: ${LEGAL_LAB_ENABLED:-false}
